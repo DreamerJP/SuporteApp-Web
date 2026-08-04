@@ -1,5 +1,12 @@
 # SuporteApp Web
 
+> ## ⚠️ AVISO: repositório atualmente PRIVADO
+> Este repositório foi tornado **privado** (contém automação específica da VelozFibra em `chrome-extension/`). Enquanto estiver privado:
+> - O link do app web abaixo **não vai funcionar** (GitHub Pages não serve conteúdo de repositório privado sem plano pago).
+> - O **Cosmic Snake** (easter egg / minigame) e qualquer outro link externo hospedado neste repo **também não vão funcionar**, pelo mesmo motivo.
+>
+> **Pra voltar a funcionar:** Settings → Danger Zone → Change visibility → **Make public** (ou usar GitHub Pro/Enterprise, que suporta Pages em repositório privado).
+
 **SuporteApp Web** é a evolução da ferramenta de auxílio ao suporte técnico, agora rodando diretamente no navegador. Com um design moderno em _Glassmorphism_, ele permite gerenciar scripts de texto, abrir conexões de rede e organizar o fluxo de atendimento de forma rápida e eficiente.
 
 ### 🌐 Acesse agora:
