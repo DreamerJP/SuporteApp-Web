@@ -1,12 +1,5 @@
 # SuporteApp Web
 
-> ## ⚠️ AVISO: repositório atualmente PRIVADO
-> Este repositório foi tornado **privado** (contém automação específica da VelozFibra em `chrome-extension/`). Enquanto estiver privado:
-> - O link do app web abaixo **não vai funcionar** (GitHub Pages não serve conteúdo de repositório privado sem plano pago).
-> - O **Cosmic Snake** (easter egg / minigame) e qualquer outro link externo hospedado neste repo **também não vão funcionar**, pelo mesmo motivo.
->
-> **Pra voltar a funcionar:** Settings → Danger Zone → Change visibility → **Make public** (ou usar GitHub Pro/Enterprise, que suporta Pages em repositório privado).
-
 **SuporteApp Web** é a evolução da ferramenta de auxílio ao suporte técnico, agora rodando diretamente no navegador. Com um design moderno em _Glassmorphism_, ele permite gerenciar scripts de texto, abrir conexões de rede e organizar o fluxo de atendimento de forma rápida e eficiente.
 
 ### 🌐 Acesse agora:
@@ -54,6 +47,12 @@ Ao clicar no botão `❐ Modo Compacto` no cabeçalho, o app abre uma janela min
 - **Importação Online:** Você pode configurar uma URL JSON para carregar uma lista de textos centralizada para toda a sua equipe.
 
 ---
+
+## 🧩 Versão extensão do Chrome
+
+Existe também uma versão em extensão, com popup compacto, configurações em aba separada e automações específicas de um provedor. Ela vive em **repositório próprio e privado**, porque contém integrações internas que não fazem sentido publicar.
+
+O arquivo de backup é intercambiável entre os dois: exporte o **backup completo** aqui e importe lá, ou o contrário.
 
 ## 📜 Legado
 
