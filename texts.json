@@ -1,0 +1,52 @@
+[
+  {
+    "label": "Saudação",
+    "category": "Atendimento",
+    "text": "Olá! Tudo bem?\nMeu nome é [SEU NOME] e vou acompanhar seu atendimento a partir de agora."
+  },
+  {
+    "label": "Aguardar",
+    "category": "Atendimento",
+    "text": "Vou verificar essa informação aqui no sistema.\nSó um momento, por favor."
+  },
+  {
+    "label": "Sem retorno",
+    "category": "Atendimento",
+    "text": "Como não obtive retorno, vou encerrar este atendimento por aqui.\nQualquer coisa é só chamar de novo, tudo bem?"
+  },
+  {
+    "label": "Encerramento",
+    "category": "Atendimento",
+    "text": "Posso ajudar em mais alguma coisa?\nSe estiver tudo certo, agradeço o contato e tenha um ótimo dia!"
+  },
+  {
+    "label": "Reiniciar equipamento",
+    "category": "Técnico",
+    "text": "Vamos tentar o seguinte:\n\n1. Tire o equipamento da tomada.\n2. Aguarde 30 segundos.\n3. Ligue novamente e espere as luzes estabilizarem.\n\nMe avise quando terminar, por favor."
+  },
+  {
+    "label": "Testar por cabo",
+    "category": "Técnico",
+    "text": "Você consegue testar com um computador ou notebook ligado por cabo no equipamento?\nAssim conseguimos saber se o problema está na rede ou no Wi-Fi."
+  },
+  {
+    "label": "Confirmar velocidade",
+    "category": "Técnico",
+    "text": "Pode fazer um teste de velocidade e me enviar o resultado?\nSe possível, com o aparelho ligado por cabo e sem ninguém usando a internet no momento."
+  },
+  {
+    "label": "Confirmar endereço",
+    "category": "Visita técnica",
+    "text": "Pode confirmar o endereço completo para a visita, com número e ponto de referência?"
+  },
+  {
+    "label": "Agendamento confirmado",
+    "category": "Visita técnica",
+    "text": "Visita agendada!\n\nData: [DATA]\nPeríodo: [PERÍODO]\n\nÉ importante que tenha alguém maior de idade no local para acompanhar o técnico."
+  },
+  {
+    "label": "Técnico a caminho",
+    "category": "Visita técnica",
+    "text": "O técnico já está a caminho do endereço.\nPode manter o telefone por perto para o caso de ele precisar de ajuda para localizar o local."
+  }
+]
