@@ -64,7 +64,7 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Subtle scanline overlay for a CRT feel — barely there */
+    /* Subtle scanline overlay for a CRT feel, barely there */
     body::after {
       content: '';
       position: fixed; inset: 0;
@@ -105,7 +105,7 @@
       -webkit-backdrop-filter: blur(14px) saturate(1.2);
       transition: opacity 0.4s;
       padding: 2px;
-      /* corner accent line — single, on top, very subtle */
+      /* corner accent line, single, on top, very subtle */
       position: absolute;
     }
     #score-panel::before {
@@ -836,7 +836,7 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════════
-       PRESENT OVERLAY — CSS-only gold sigil
+       PRESENT OVERLAY: CSS-only gold sigil
     ═══════════════════════════════════════════════════════════════════ */
     #present-overlay {
       position: fixed; inset: 0; z-index: 300;
@@ -886,7 +886,7 @@
       100% { top: 100%; opacity: 0; }
     }
 
-    /* Gift icon stage — uses real gift_icon.png, halo rings as ornament */
+    /* Gift icon stage, uses real gift_icon.png, halo rings as ornament */
     .gift-stage {
       width: 160px; height: 160px;
       margin: 0 auto 22px;
@@ -952,7 +952,7 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════════
-       TOAST — clean
+       TOAST: clean
     ═══════════════════════════════════════════════════════════════════ */
     #toast {
       position: fixed;
@@ -1160,7 +1160,7 @@
     @media (max-width: 959px) { #controls-helper { display: none !important; } }
 
     /* ═══════════════════════════════════════════════════════════════════
-       LOADING SCREEN — minimal, no breathing animation
+       LOADING SCREEN: minimal, no breathing animation
     ═══════════════════════════════════════════════════════════════════ */
     #loading-screen {
       position: fixed; inset: 0; z-index: 999;

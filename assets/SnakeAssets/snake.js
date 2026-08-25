@@ -81,7 +81,7 @@ const Assets = {
   planets: Array.from({length:7}, () => new Image()),
   loaded: false,
   skinsLoaded: 0,
-  // Audio is lazily wired in load() — see below
+  // Audio is lazily wired in load(), see below
   audio: {
     eat: null, boost: null, gameover: null, victory: null,
     start: null, select: null, immortal: null, bonus: null,
@@ -1026,7 +1026,7 @@ const UI = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   INPUT — KEYBOARD
+   INPUT: KEYBOARD
 ═══════════════════════════════════════════════════════════════ */
 window.addEventListener("keydown", e => {
   if (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA") return;
@@ -1046,7 +1046,7 @@ window.addEventListener("keydown", e => {
 });
 
 /* ═══════════════════════════════════════════════════════════════
-   INPUT — JOYSTICK (Mobile Dynamic)
+   INPUT: JOYSTICK (Mobile Dynamic)
 ═══════════════════════════════════════════════════════════════ */
 const Joystick = {
   layer: document.getElementById("joystick-layer"),
@@ -1086,7 +1086,7 @@ const Joystick = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   INPUT — SWIPE
+   INPUT: SWIPE
 ═══════════════════════════════════════════════════════════════ */
 const Swipe = {
   sx:0, sy:0,
@@ -1104,7 +1104,7 @@ const Swipe = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   INPUT — DPAD / SPLIT BUTTONS
+   INPUT: DPAD / SPLIT BUTTONS
 ═══════════════════════════════════════════════════════════════ */
 const DIR_BTN = {up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
 document.querySelectorAll(".dpad-btn, .split-btn").forEach(btn => {
@@ -1246,7 +1246,7 @@ async function init() {
   };
   tryGlobal();
 
-  // Remove loading screen — always fires, independent of Firebase
+  // Remove loading screen, always fires, independent of Firebase
   const removeLoading = () => {
     const ls = document.getElementById("loading-screen");
     if (!ls) return;

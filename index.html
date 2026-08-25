@@ -120,7 +120,7 @@
 
     button:active, .btn:active { transform: translateY(0); }
 
-    /* Standalone modifier classes — work on <button>, <a>, or any element */
+    /* Standalone modifier classes, work on <button>, <a>, or any element */
     .accent, button.accent {
       background: var(--accent) !important;
       color: var(--accent-text) !important;
@@ -2365,7 +2365,7 @@
       const queryEl  = document.getElementById("search-query");
       const timerBar = document.getElementById("search-timer-bar");
 
-      // Ctrl+A while searching — copy first match
+      // Ctrl+A while searching, copy first match
       if (e.ctrlKey && e.key.toLowerCase() === "a" && State.searchQuery.length) {
         e.preventDefault();
         const match = document.querySelector(".text-card.search-match");
@@ -2378,7 +2378,7 @@
         return;
       }
 
-      // Enter while searching — confirm first match
+      // Enter while searching, confirm first match
       if (e.key === "Enter" && State.searchQuery.length) {
         const match = document.querySelector(".text-card.search-match");
         if (match) {
@@ -2392,7 +2392,7 @@
         return;
       }
 
-      // Backspace — clear last char
+      // Backspace, clear last char
       if (e.key === "Backspace" && State.searchQuery.length) {
         State.searchQuery = State.searchQuery.slice(0, -1);
         if (!State.searchQuery) { clearSearch(); return; }
@@ -2400,7 +2400,7 @@
         return;
       }
 
-      // Escape — clear
+      // Escape, clear
       if (e.key === "Escape" && State.searchQuery.length) { clearSearch(); return; }
 
       // Printable chars
@@ -2464,7 +2464,7 @@
       State.searchSelected = false;
       overlay.classList.add("active");
 
-      // Highlight matching cards — fuzzy + exact
+      // Highlight matching cards, fuzzy + exact
       document.querySelectorAll(".text-card").forEach(card => {
         const idx  = parseInt(card.dataset.index);
         const item = State.allTexts[idx];
