@@ -475,13 +475,12 @@
       padding: 8px 14px 9px;
       margin-bottom: 22px;
       border-radius: var(--r-md);
-      transition: color 0.2s, transform 0.2s, border-color 0.2s, background 0.2s;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
     }
     .btn-back:hover {
       color: var(--accent);
       border-color: var(--accent);
       background: rgba(0,255,204,0.06);
-      transform: translateX(-3px);
     }
     .btn-back svg { width: 13px; height: 13px; flex-shrink: 0; }
 
@@ -549,7 +548,7 @@
       z-index: 0;
     }
     .skin-card img { position: relative; z-index: 1; }
-    .skin-card:hover:not(.locked) { border-color: var(--accent); transform: translateY(-2px); }
+    .skin-card:hover:not(.locked) { border-color: var(--accent); }
     .skin-card.active {
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-glow);
