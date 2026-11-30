@@ -54,7 +54,6 @@ function resize() {
   const minY = 90;
   boardY = Math.max(minY, (H - boardH) / 2);
 
-  // Redistribute stars & nebulae when the board area changes
   if (starsReady) {
     stars.forEach(s => s.reset());
     buildNebulae();
@@ -65,11 +64,7 @@ function resize() {
 }
 
 function positionHud() {
-  const sp = document.getElementById("score-panel");
-  const bb = document.getElementById("boost-bar");
-  // Score panel top-center (fixed CSS handles this)
-  // Boost bar bottom-center
-  bb.style.bottom = isMobile ? "80px" : "28px";
+  document.getElementById("boost-bar").style.bottom = isMobile ? "80px" : "28px";
 }
 
 window.addEventListener("resize", resize);
@@ -84,7 +79,6 @@ const Assets = {
   parts: {},
   planets: Array.from({length:7}, () => new Image()),
   effects: { speed: new Image(), immortal: new Image(), score: new Image() },
-  // Audio is lazily wired in load(), see below
   audio: {
     eat: null, boost: null, gameover: null, victory: null,
     start: null, select: null, immortal: null, bonus: null,
@@ -205,7 +199,6 @@ class Star {
 
 const stars = Array.from({length: CFG.starCount}, () => new Star());
 
-// Nebulae blobs pre-rendered into offscreen canvas
 const nebulaCanvas = document.createElement("canvas");
 const nebulaCtx    = nebulaCanvas.getContext("2d");
 function buildNebulae() {
@@ -236,9 +229,7 @@ function drawBackground(dt) {
   bgCtx.clearRect(0, 0, W, H);
   bgCtx.save();
   bgCtx.translate(boardX, boardY);
-  // nebulae
   bgCtx.drawImage(nebulaCanvas, 0, 0);
-  // stars (original twinkle system)
   stars.forEach(s => { s.update(dt); s.draw(bgCtx); });
   bgCtx.shadowBlur = 4;
   bgCtx.shadowColor = 'rgba(0,255,204,0.35)';
@@ -246,7 +237,6 @@ function drawBackground(dt) {
   bgCtx.lineWidth = 1;
   bgCtx.strokeRect(0.5, 0.5, boardW - 1, boardH - 1);
   bgCtx.shadowBlur = 0;
-  // corner brackets
   bgCtx.strokeStyle = 'rgba(0,255,204,0.9)';
   bgCtx.lineWidth = 2;
   const c = 14;
@@ -275,7 +265,6 @@ class Planet {
     this.rot = Math.random() * Math.PI * 2;
     this.rotSpeed = (Math.random() - 0.5) * 0.003;
     this.pulsePhase = Math.random() * Math.PI * 2;
-    /* no rings */
   }
   update() {
     this.rot += this.rotSpeed;
@@ -298,7 +287,6 @@ class Planet {
     if (img && img.complete && img.naturalWidth) {
       ctx.drawImage(img, -r, -r, r*2, r*2);
     } else {
-      // procedural orb: rim light + atmosphere
       const g = ctx.createRadialGradient(-r*0.35, -r*0.35, 0, 0, 0, r*1.1);
       g.addColorStop(0,   '#ffffff');
       g.addColorStop(0.15, solidCol);
@@ -306,7 +294,6 @@ class Planet {
       g.addColorStop(1,    baseCol);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-      // atmosphere rim
       ctx.shadowBlur = 0;
       ctx.lineWidth = 1;
       ctx.strokeStyle = baseCol.replace(/[\d.]+\)$/, '0.4)');
@@ -320,7 +307,6 @@ class Boost {
   constructor(x, y, type) {
     this.x = x; this.y = y; this.type = type;
     this.lifetime = 8000;
-    this.maxLife  = 8000;
     this.phase    = 0;
   }
   update(dt) {
@@ -465,6 +451,9 @@ function tracePieces(pieces, maxLen, dx) {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   SKIN PARTS (cabeça, anel do corpo e rabo de cada skin)
+═══════════════════════════════════════════════════════════════ */
 // Reduz pela metade a cada passo: reduzir de uma vez só serrilha a imagem
 function scaledCopy(img, sy, sh, dw, dh) {
   let src = img, x = 0, y = sy, w = img.naturalWidth || img.width, h = sh;
@@ -621,7 +610,8 @@ function partTextures(parts, bodyW, scale) {
   return tex;
 }
 
-// Cabeça, dois anéis e rabo empilhados, para o cartão de escolha da skin
+// Cabeça, dois anéis e rabo empilhados, para o cartão de escolha da skin.
+// A largura é fixa em relação ao corpo: medida pela imagem, dependeria da margem que cada arquivo trouxe
 function partsPreview(parts) {
   const { head, body, tail, geo } = parts;
   const unit = 60;
@@ -630,7 +620,7 @@ function partsPreview(parts) {
   const ringH = (geo.body.bottom - geo.body.top) * sb;
   const tailH = (geo.tail.bottom - geo.tail.top) * sb;
   const c = document.createElement("canvas");
-  c.width = Math.ceil(head.naturalWidth * sh);
+  c.width = unit * 3.3;
   c.height = Math.ceil(headH + ringH*2 + tailH);
   const p = c.getContext("2d");
   p.imageSmoothingQuality = "high";
@@ -781,7 +771,6 @@ const Game = {
     let ate = false;
 
     if (pi !== -1) {
-      // score scales with snake length
       const base = 100 + Math.floor(this.snake.length * 2);
       this.score += base;
       this.planetsEaten++;
@@ -821,7 +810,7 @@ const Game = {
     this.over = true; this.playing = false;
     Sfx.play("gameover");
     this.explosion(this.snake[0].x, this.snake[0].y, CFG.colors.danger, 35);
-    setTimeout(() => UI.showEndScreen("GAME OVER","Missão Fracassada"), 400);
+    setTimeout(() => UI.showEndScreen("GAME OVER"), 400);
   },
   async victory() {
     this.over = true; this.playing = false;
@@ -830,7 +819,7 @@ const Game = {
       const rx=Math.floor(Math.random()*CFG.cols), ry=Math.floor(Math.random()*CFG.rows);
       this.explosion(rx,ry,CFG.colors.gold,20);
     }, i*80);
-    setTimeout(()=>UI.showEndScreen("VITÓRIA!","Universo Conquistado"),600);
+    setTimeout(()=>UI.showEndScreen("VITÓRIA!"),600);
   },
 
   draw() {
@@ -1038,7 +1027,6 @@ const UI = {
           img.src = src;
           card.insertBefore(img, card.firstChild);
         }
-        // else: the .skin-card::before procedural orb is shown automatically
         card.onclick = () => {
           if (locked) {
             if (isChamp) this.toast("Apenas o Líder Mundial pode usar esta Skin!", true);
@@ -1126,20 +1114,24 @@ const UI = {
   },
 
   /* ── Ranking ── */
-  renderRankingList(listId, scores) {
+  renderRankingList(listId, scores, compact = false) {
     const ul = document.getElementById(listId);
     if (!ul) return;
     const medals = ['<svg width="16" height="16" aria-hidden="true" style="vertical-align:middle"><use href="#ico-medal-1"/></svg>','<svg width="16" height="16" aria-hidden="true" style="vertical-align:middle"><use href="#ico-medal-2"/></svg>','<svg width="16" height="16" aria-hidden="true" style="vertical-align:middle"><use href="#ico-medal-3"/></svg>'];
-    ul.innerHTML = scores.length === 0
+    const myId = String(localStorage.getItem("snake_player_id"));
+    const list = compact ? scores.slice(0, 5) : scores;
+    ul.innerHTML = list.length === 0
       ? `<li class="score-row" style="color:var(--c-muted);justify-content:center;">Sem recordes ainda</li>`
-      : scores.map((s,i) => {
-          const rankCls = i<3 ? ` rank-${i+1}` : "";
+      : list.map((s,i) => {
+          const rankCls = !compact && i<3 ? ` rank-${i+1}` : "";
+          const youCls  = String(s.playerId) === myId ? " you" : "";
           const medal   = medals[i] || "";
-          const date    = s.timestamp ? this.fmtDate(s.timestamp) : "";
-          return `<li class="score-row${rankCls}">
+          const date    = !compact && s.timestamp ? this.fmtDate(s.timestamp) : "";
+          const crown   = !compact && i===0 ? ' <span class="crown"><svg aria-hidden="true"><use href="#ico-crown"/></svg></span>' : '';
+          return `<li class="score-row${rankCls}${youCls}">
             <span class="rank-num">${i+1}</span>
-            ${medal ? `<span class="rank-medal">${medal}</span>` : ""}
-            <span class="score-name">${s.name}${i===0?' <svg width="13" height="13" style="vertical-align:middle;color:#ffd700" aria-hidden="true"><use href="#ico-crown"/></svg>':''}</span>
+            <span class="rank-medal">${medal}</span>
+            <span class="score-name">${s.name}${crown}</span>
             <span class="score-pts">${s.score.toLocaleString()}</span>
             ${date ? `<span class="score-date">${date}</span>` : ""}
           </li>`;
@@ -1186,8 +1178,7 @@ const UI = {
     h.style.left = Math.max(8, idealLeft) + "px";
   },
   startGame() {
-    this.showScreen(null); // hide all
-    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    this.showScreen(null);
     document.getElementById("pause-overlay").classList.remove("show");
     Sfx.play("start");
     Game.playing = true;
@@ -1212,22 +1203,19 @@ const UI = {
     this.loadMenuRanking();
     this.showHelper(false);
   },
-  async showEndScreen(title, eyebrow) {
+  async showEndScreen(title) {
     const elapsed = Math.floor((Date.now() - Game.startTime) / 1000);
     const mins = Math.floor(elapsed/60), secs = elapsed%60;
 
     document.getElementById("end-title").textContent   = title;
-    document.getElementById("end-eyebrow").textContent = eyebrow;
     document.getElementById("end-score").textContent   = Game.score.toLocaleString();
     document.getElementById("end-planets").textContent = Game.planetsEaten;
     document.getElementById("end-maxlen").textContent  = Game.maxLen;
     document.getElementById("end-time").textContent    = `${mins}:${String(secs).padStart(2,"0")}`;
 
-    // local highscores
     const saved = localStorage.getItem("snake_highscores");
     Game.highScores = saved ? JSON.parse(saved) : [];
 
-    // check if global record
     let scores = Game.highScores;
     try { if (window.FB) scores = await window.FB.fetch(); } catch {}
     this.checkChampion(scores);
@@ -1235,7 +1223,7 @@ const UI = {
     const banner = document.getElementById("record-banner");
     banner.classList.toggle("show", isRecord);
 
-    this.renderRankingList("gameover-ranking-list", scores);
+    this.renderRankingList("gameover-ranking-list", scores, true);
     this.showScreen("screen-gameover");
     document.getElementById("dpad").style.display = "none";
     document.getElementById("split-controls").style.display = "none";
@@ -1248,14 +1236,12 @@ const UI = {
     btn.disabled = true; btn.textContent = "ENVIANDO...";
     this.toast("Enviando para o universo...");
 
-    // save local
     const pid = localStorage.getItem("snake_player_id") || "00000";
     Game.highScores.push({ name, score: Game.score, playerId: pid });
     Game.highScores.sort((a,b)=>b.score-a.score);
     Game.highScores = Game.highScores.slice(0,8);
     localStorage.setItem("snake_highscores", JSON.stringify(Game.highScores));
 
-    // save global
     try {
       if (window.FB) await window.FB.upload(name, Game.score);
       this.toast("Score enviado para a central mundial!");
@@ -1263,8 +1249,8 @@ const UI = {
 
     document.getElementById("record-banner").classList.remove("show");
     const scores = window.FB ? await window.FB.fetch() : Game.highScores;
-    this.renderRankingList("gameover-ranking-list", scores);
-    btn.disabled = false; btn.textContent = "SALVAR RECORDE";
+    this.renderRankingList("gameover-ranking-list", scores, true);
+    btn.disabled = false; btn.textContent = "SALVAR";
     input.value = "";
   },
 
@@ -1395,7 +1381,6 @@ window.addEventListener("touchend", e => {
 });
 window.addEventListener("touchcancel", () => Joystick.end());
 
-// Tap to pause on mobile
 window.addEventListener("click", e => {
   const safe = ["button",".skin-card",".control-item",".dpad-btn",".split-btn","#mute-btn"];
   if (safe.some(s=>e.target.closest(s))) return;
@@ -1442,38 +1427,28 @@ function loop(ts) {
    INIT
 ═══════════════════════════════════════════════════════════════ */
 async function init() {
-  // Try the deep-space backdrop only if it exists; always layer the gradient overlays.
-  const fallback =
+  const gradients =
     "radial-gradient(ellipse at 20% 0%, rgba(0,80,120,0.18), transparent 55%)," +
     "radial-gradient(ellipse at 85% 100%, rgba(60,0,110,0.14), transparent 55%)";
-  document.body.style.backgroundImage = fallback + ",url('assets/SnakeAssets/Imagens/background.jpg')";
+  document.body.style.backgroundImage = gradients + ",url('assets/SnakeAssets/Imagens/background.jpg')";
   document.body.style.backgroundSize = "cover, cover, cover";
 
-  // Player ID
   let pid = localStorage.getItem("snake_player_id");
   if (!pid || pid.length!==5) { pid=String(Math.floor(10000+Math.random()*90000)); localStorage.setItem("snake_player_id",pid); }
   document.getElementById("player-id-display").textContent = "ID " + pid;
 
-  // Local highscores
   const saved = localStorage.getItem("snake_highscores");
   if (saved) try { Game.highScores = JSON.parse(saved); } catch {}
 
-  // Skin index persist
   Game.skinIndex = parseInt(localStorage.getItem("snake_selected_skin")) || 0;
 
-  // Build static UI
   UI.buildControlsList();
-
-  // Load assets
+  UI.buildSkinGrids();
   Assets.load();
-  // Ensure skin grids built after a tick even if images fail
-  setTimeout(() => UI.buildSkinGrids(), 500);
 
-  // Start loop
   lastTime = performance.now();
   rafId = requestAnimationFrame(loop);
 
-  // Fetch global data async
   const tryGlobal = async (retries=0) => {
     if (!window.FB) {
       if (retries > 25) return;
@@ -1498,7 +1473,7 @@ async function init() {
   };
   tryGlobal();
 
-  // Remove loading screen, always fires, independent of Firebase
+  // Não espera o Firebase: sem conexão, a tela de carregamento sai do mesmo jeito
   const removeLoading = () => {
     const ls = document.getElementById("loading-screen");
     if (!ls) return;

@@ -1499,7 +1499,6 @@
       searchQuery:     "",
       searchSelected:  false,
       searchTimeout:   null,
-      searchTimerInterval: null,
       deferredPrompt:  null,
       draggedElement:  null,
     };
@@ -2499,11 +2498,8 @@
         card.classList.toggle("search-match", !!(item && fuzzyMatch(item, State.searchQuery)));
       });
 
-      // Reset idle timer
       clearTimeout(State.searchTimeout);
-      clearInterval(State.searchTimerInterval);
 
-      let elapsed = 0;
       timerBar.style.transition = "none";
       timerBar.style.width = "0%";
 
@@ -2512,11 +2508,6 @@
         timerBar.style.width = "100%";
       });
 
-      State.searchTimerInterval = setInterval(() => {
-        elapsed += 100;
-        if (elapsed >= SEARCH_IDLE) clearInterval(State.searchTimerInterval);
-      }, 100);
-
       State.searchTimeout = setTimeout(clearSearch, SEARCH_IDLE);
     }
 
@@ -2524,7 +2515,6 @@
       State.searchQuery    = "";
       State.searchSelected = false;
       clearTimeout(State.searchTimeout);
-      clearInterval(State.searchTimerInterval);
       document.getElementById("search-overlay").classList.remove("active");
       document.getElementById("search-query").textContent = "";
       document.getElementById("search-timer-bar").style.width = "0%";

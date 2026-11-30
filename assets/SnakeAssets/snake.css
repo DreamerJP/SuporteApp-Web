@@ -737,17 +737,10 @@
     /* ═══════════════════════════════════════════════════════════════════
        GAME OVER SCREEN
     ═══════════════════════════════════════════════════════════════════ */
+    .end-title { margin-bottom: 10px; }
     .end-hero {
       text-align: center;
-      margin-bottom: 22px;
-    }
-    .end-hero .final-label {
-      font-family: var(--f-mono);
-      font-size: 9px;
-      letter-spacing: 4px;
-      color: var(--text-faint);
-      text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 14px;
     }
     .end-hero .final-score {
       font-family: var(--f-display);
@@ -761,42 +754,29 @@
     }
 
     .end-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .stat-box {
-      background: rgba(0,0,0,0.28);
-      border: 1px solid var(--line-soft);
-      border-radius: var(--r-md);
-      padding: 12px 8px;
-      text-align: center;
-    }
-    .stat-lbl {
+      margin-top: 10px;
       font-family: var(--f-mono);
-      font-size: 8px;
-      letter-spacing: 2.5px;
-      color: var(--text-faint);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
-    .stat-val {
-      font-family: var(--f-mono);
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
       font-variant-numeric: tabular-nums;
-      line-height: 1;
     }
+    .end-stats span { color: var(--text); font-weight: 600; }
+
+    .end-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+    .end-actions .btn { padding: 12px; white-space: nowrap; }
+    .end-actions .btn:first-child { flex: 2; }
+    .end-actions .btn:last-child  { flex: 1; }
+    #gameover-ranking-list { max-height: none; overflow: visible; }
+    #gameover-ranking-list .score-row { padding: 7px 14px; }
 
     .new-record-banner {
       background:
         linear-gradient(135deg, rgba(255,209,102,0.10), rgba(255,209,102,0.02));
       border: 1px solid var(--gold-soft);
       border-radius: var(--r-md);
-      padding: 16px;
-      margin-bottom: 18px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
       text-align: center;
       display: none;
       position: relative;
@@ -813,9 +793,10 @@
       color: var(--gold);
       letter-spacing: 4px;
       margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .record-title svg { width: 12px; height: 12px; }
+    .record-row { display: flex; gap: 8px; }
+    .record-row .name-input { flex: 1; margin-bottom: 0; }
+    .record-row .btn { width: auto; flex: 0 0 auto; }
     .name-input {
       width: 100%; padding: 10px 14px;
       background: rgba(0,0,0,0.4);
@@ -1090,12 +1071,6 @@
     }
     .player-id-badge::before { content: '◢ '; color: var(--accent-dim); }
 
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--line), transparent);
-      margin: 20px 0;
-    }
-
     /* ═══════════════════════════════════════════════════════════════════
        CONTROLS HELPER (auto-hide via JS)
     ═══════════════════════════════════════════════════════════════════ */
@@ -1225,7 +1200,6 @@
       .score-value.dim { font-size: 15px; }
       #toast { font-size: 10px; padding: 10px 16px; max-width: 92vw; }
       .end-hero .final-score { font-size: 44px; }
-      .stat-val { font-size: 15px; }
     }
 
 

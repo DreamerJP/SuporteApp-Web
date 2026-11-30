@@ -8,7 +8,7 @@ async function loadVersion() {
   try {
     const manifestResponse = await fetch("./manifest.json");
     const manifest = await manifestResponse.json();
-    APP_VERSION = manifest.version || "4.0.7";
+    APP_VERSION = manifest.version || APP_VERSION;
     CACHE_NAME = `suporteapp-v${APP_VERSION}`;
     console.log(`[SW] Versão carregada: ${APP_VERSION}`);
   } catch (err) {
@@ -137,11 +137,4 @@ self.addEventListener("fetch", (event) => {
         });
     }),
   );
-});
-
-// Mensagens
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
 });
