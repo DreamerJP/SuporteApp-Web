@@ -26,6 +26,7 @@ const canvas    = document.getElementById("game-canvas");
 const ctx       = canvas.getContext("2d");
 let W, H, boardX, boardY, boardW, boardH;
 let isMobile = false;
+let isTouch = false;
 let starsReady = false;
 
 function resize() {
@@ -33,6 +34,7 @@ function resize() {
   W = document.documentElement.clientWidth  || window.innerWidth;
   H = document.documentElement.clientHeight || window.innerHeight;
   isMobile = W < 960;
+  isTouch  = matchMedia("(pointer: coarse)").matches;
   [bgCanvas, canvas].forEach(c => {
     c.width = W * dpr; c.height = H * dpr;
     c.style.width = W + "px"; c.style.height = H + "px";
@@ -86,24 +88,7 @@ const Assets = {
     eat: null, boost: null, gameover: null, victory: null,
     start: null, select: null, immortal: null, bonus: null,
   },
-  async load() {
-    // Probe assets dir once. In the user's deployment with assets present, this succeeds
-    // and we preload all sprites. In a preview without the assets folder, we skip silently
-    // and the game falls back to procedural rendering for everything.
-    let ok = false;
-    try {
-      const r = await fetch('assets/SnakeAssets/Imagens/Snake.PNG', { method: 'HEAD' });
-      ok = r.ok;
-    } catch {}
-    if (!ok) {
-      this.loaded = true;
-      this.skinsLoaded = this.skins.length;
-      // Stub out audio so .play() never 404s
-      for (const k in this.audio) this.audio[k] = { play: () => Promise.resolve(), currentTime: 0 };
-      UI.buildSkinGrids();
-      return;
-    }
-    // Wire audio now that we know the folder exists
+  load() {
     const audioMap = {
       eat:      "eat.mp3",
       boost:    "boost.mp3",
@@ -435,8 +420,9 @@ const Game = {
   },
 
   showMobileControls() {
-    document.getElementById("dpad").style.display             = (isMobile && this.controlMode==="dpad") ? "block" : "none";
-    document.getElementById("split-controls").style.display   = (isMobile && this.controlMode==="split") ? "flex" : "none";
+    const touchLayout = isMobile || isTouch;
+    document.getElementById("dpad").style.display             = (touchLayout && this.controlMode==="dpad") ? "block" : "none";
+    document.getElementById("split-controls").style.display   = (touchLayout && this.controlMode==="split") ? "flex" : "none";
   },
 
   spawnPlanet() {
@@ -474,10 +460,12 @@ const Game = {
 
     UI.updateBoostUI();
 
+    // A sobra de tempo segue para o próximo passo, assim a velocidade não depende da taxa de quadros da tela
     this.timeSinceMove += dt;
-    if (this.timeSinceMove >= this.moveInterval) {
-      this.timeSinceMove = 0;
+    while (this.timeSinceMove >= this.moveInterval) {
+      this.timeSinceMove -= this.moveInterval;
       this.move();
+      if (!this.playing) break;
     }
   },
 
@@ -490,13 +478,15 @@ const Game = {
       y: (this.snake[0].y + this.direction.y + CFG.rows) % CFG.rows,
     };
 
-    if (this.activeBoosts.immortal <= 0 && this.snake.some(s=>s.x===head.x && s.y===head.y)) {
+    const pi = this.planets.findIndex(p=>p.x===head.x && p.y===head.y);
+    // Sem comer, o rabo sai da casa neste mesmo passo
+    const body = pi === -1 ? this.snake.slice(0, -1) : this.snake;
+    if (this.activeBoosts.immortal <= 0 && body.some(s=>s.x===head.x && s.y===head.y)) {
       this.endGame(); return;
     }
 
     let ate = false;
 
-    const pi = this.planets.findIndex(p=>p.x===head.x && p.y===head.y);
     if (pi !== -1) {
       // score scales with snake length
       const base = 100 + Math.floor(this.snake.length * 2);
@@ -1136,7 +1126,7 @@ window.addEventListener("touchcancel", () => Joystick.end());
 window.addEventListener("click", e => {
   const safe = ["button",".skin-card",".control-item",".dpad-btn",".split-btn","#mute-btn"];
   if (safe.some(s=>e.target.closest(s))) return;
-  if (Game.playing && !Game.over && isMobile) Game.togglePause();
+  if (Game.playing && !Game.over && (isMobile || isTouch)) Game.togglePause();
 });
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1146,6 +1136,7 @@ let lastTime=0, frameCount=0, fpsLast=0, fps=0, rafId=null;
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    if (!Game.paused) Game.togglePause();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
   } else {
     if (!rafId) { lastTime = performance.now(); rafId = requestAnimationFrame(loop); }
@@ -1182,20 +1173,8 @@ async function init() {
   const fallback =
     "radial-gradient(ellipse at 20% 0%, rgba(0,80,120,0.18), transparent 55%)," +
     "radial-gradient(ellipse at 85% 100%, rgba(60,0,110,0.14), transparent 55%)";
-  fetch('assets/SnakeAssets/Imagens/background.jpg', { method: 'HEAD' })
-    .then(r => {
-      if (r.ok) {
-        document.body.style.backgroundImage = fallback + ",url('assets/SnakeAssets/Imagens/background.jpg')";
-        document.body.style.backgroundSize = "cover, cover, cover";
-      } else {
-        document.body.style.backgroundImage = fallback;
-      }
-    })
-    .catch(() => { document.body.style.backgroundImage = fallback; });
-  // Favicon: probe before assigning to avoid 404
-  fetch('assets/SuporteApp-Assets/favicon.ico', { method: 'HEAD' })
-    .then(r => { if (r.ok) { const l = document.querySelector("link[rel='icon']"); if (l) l.href = 'assets/SuporteApp-Assets/favicon.ico'; } })
-    .catch(() => {});
+  document.body.style.backgroundImage = fallback + ",url('assets/SnakeAssets/Imagens/background.jpg')";
+  document.body.style.backgroundSize = "cover, cover, cover";
 
   // Player ID
   let pid = localStorage.getItem("snake_player_id");
@@ -1219,7 +1198,7 @@ async function init() {
 
   // Start loop
   lastTime = performance.now();
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 
   // Fetch global data async
   const tryGlobal = async (retries=0) => {
