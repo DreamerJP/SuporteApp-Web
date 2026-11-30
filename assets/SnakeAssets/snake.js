@@ -78,11 +78,12 @@ resize();
 /* ═══════════════════════════════════════════════════════════════
    ASSETS
 ═══════════════════════════════════════════════════════════════ */
+const SKIN_COUNT = 6;
+
 const Assets = {
-  skins: Array.from({length:6}, () => new Image()),
+  parts: {},
   planets: Array.from({length:7}, () => new Image()),
-  loaded: false,
-  skinsLoaded: 0,
+  effects: { speed: new Image(), immortal: new Image(), score: new Image() },
   // Audio is lazily wired in load(), see below
   audio: {
     eat: null, boost: null, gameover: null, victory: null,
@@ -104,15 +105,24 @@ const Assets = {
       a.addEventListener('error', () => { this.audio[k] = { play: () => Promise.resolve(), currentTime: 0 }; });
       this.audio[k] = a;
     }
-    this.skins.forEach((img, i) => {
-      const n = i === 4 ? "SnakeBonus.PNG" : i === 5 ? "SnakeGift.png" : (i===0?"Snake":`Snake${i}`) + ".PNG";
-      img.src = `assets/SnakeAssets/Imagens/${n}`;
-      img.onload = img.onerror = () => {
-        if (++this.skinsLoaded === this.skins.length) { this.loaded = true; UI.buildSkinGrids(); }
-        else if (i === 0) this.loaded = true;
-      };
-    });
     this.planets.forEach((img, i) => { img.src = `assets/SnakeAssets/Imagens/planet_${i}.png`; });
+    const effectFiles = { speed: "turbo", immortal: "escudo", score: "pontos" };
+    for (const k in effectFiles) this.effects[k].src = `assets/SnakeAssets/Imagens/efeito_${effectFiles[k]}.png`;
+    for (let i = 0; i < SKIN_COUNT; i++) this.loadParts(i, `skin${i}`);
+  },
+  loadParts(index, name) {
+    const load = part => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = `assets/SnakeAssets/Imagens/${name}_${part}.png`;
+    });
+    Promise.all(["cabeca", "corpo", "rabo"].map(load)).then(([head, body, tail]) => {
+      const parts = { head, body, tail, geo: partGeometry(head, body, tail) };
+      parts.preview = partsPreview(parts);
+      this.parts[index] = parts;
+      UI.buildSkinGrids();
+    }).catch(() => {});
   },
 };
 
@@ -312,44 +322,327 @@ class Boost {
     this.lifetime = 8000;
     this.maxLife  = 8000;
     this.phase    = 0;
-    this.rotation = 0;
   }
   update(dt) {
     this.lifetime -= dt;
     this.phase += 0.06 * (dt/16.67);
-    this.rotation += 0.03 * (dt/16.67);
   }
   draw(ctx) {
-    if (this.lifetime <= 0) return;
+    const img = Assets.effects[this.type];
+    if (this.lifetime <= 0 || !img.complete || !img.naturalWidth) return;
     const cx = boardX + this.x * CFG.gridSize + CFG.gridSize/2;
     const cy = boardY + this.y * CFG.gridSize + CFG.gridSize/2;
-    const fade = Math.min(1, this.lifetime / 1500);
-    const scale = 1 + Math.sin(this.phase) * 0.12;
-    const r = CFG.gridSize * 0.38 * scale;
-    const icons = { speed:"↯", immortal:"◈", score:"◆" };
-    const color = BOOST_COLORS[this.type];
+    const size = CFG.gridSize * (1 + Math.sin(this.phase) * 0.08);
     ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(this.rotation);
-    ctx.globalAlpha = fade;
-    ctx.shadowColor = color; ctx.shadowBlur = 16;
-    // hexagonal bg
-    ctx.fillStyle = color + "22";
-    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI/3 - Math.PI/6;
-      i===0 ? ctx.moveTo(Math.cos(a)*r*1.3, Math.sin(a)*r*1.3) : ctx.lineTo(Math.cos(a)*r*1.3, Math.sin(a)*r*1.3);
-    }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // icon
-    ctx.font = `${r * 1.1}px serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.shadowBlur = 0;
-    ctx.rotate(-this.rotation); // keep icon upright
-    ctx.fillText(icons[this.type], 0, 0);
+    ctx.globalAlpha = Math.min(1, this.lifetime / 1500);
+    ctx.shadowColor = BOOST_COLORS[this.type];
+    ctx.shadowBlur  = 16;
+    ctx.drawImage(img, cx - size/2, cy - size/2, size, size);
     ctx.restore();
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SNAKE BODY PATH
+═══════════════════════════════════════════════════════════════ */
+const SNAKE_BODY_WIDTH = 0.8;   // largura visível do corpo, em casas
+const SLICE_OVERLAP    = 2.5;   // px que cada trecho avança sobre o seguinte, para fechar a borda de fora das curvas
+
+function wrapStep(a, b) {
+  let dx = b.x - a.x, dy = b.y - a.y;
+  if (dx >  1) dx -= CFG.cols; else if (dx < -1) dx += CFG.cols;
+  if (dy >  1) dy -= CFG.rows; else if (dy < -1) dy += CFG.rows;
+  return { x: dx, y: dy };
+}
+
+// Linha do corpo da cabeça ao rabo, em pixels, partida onde atravessa a borda do tabuleiro
+function bodyPieces(snake, prev, progress) {
+  const n = snake.length;
+  const head = snake[0];
+  const d0 = prev[0] ? wrapStep(prev[0], head) : { x: 0, y: 0 };
+  let u = head.x + 0.5, v = head.y + 0.5;
+  const chain = [{ u: u - d0.x*(1-progress), v: v - d0.y*(1-progress) }];
+  for (let i = 1; i < n; i++) {
+    const d = wrapStep(snake[i-1], snake[i]);
+    u += d.x; v += d.y;
+    chain.push({ u, v });
+  }
+  const oldTail = prev.length >= n ? prev[n-1] : null;
+  if (oldTail) {
+    const d = wrapStep(snake[n-1], oldTail);
+    chain.push({ u: u + d.x*(1-progress), v: v + d.y*(1-progress) });
+  }
+
+  const g = CFG.gridSize;
+  const toPx = (lu, lv) => ({ x: boardX + lu*g, y: boardY + lv*g });
+  let ou = Math.floor(chain[0].u / CFG.cols) * CFG.cols;
+  let ov = Math.floor(chain[0].v / CFG.rows) * CFG.rows;
+  const pieces = [];
+  let piece = [toPx(chain[0].u - ou, chain[0].v - ov)];
+  for (let i = 1; i < chain.length; i++) {
+    const a = chain[i-1], b = chain[i];
+    let lu = b.u - ou, lv = b.v - ov;
+    const su = lu < 0 ? -CFG.cols : lu > CFG.cols ? CFG.cols : 0;
+    const sv = lv < 0 ? -CFG.rows : lv > CFG.rows ? CFG.rows : 0;
+    if (su || sv) {
+      const eu = su ? (su > 0 ? CFG.cols : 0) : a.u - ou;
+      const ev = sv ? (sv > 0 ? CFG.rows : 0) : a.v - ov;
+      piece.push(toPx(eu, ev));
+      pieces.push(piece);
+      ou += su; ov += sv;
+      piece = [toPx(eu - su, ev - sv)];
+      lu = b.u - ou; lv = b.v - ov;
+    }
+    piece.push(toPx(lu, lv));
+  }
+  pieces.push(piece);
+  return pieces;
+}
+
+function roundCorners(pts, r) {
+  const p = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const q = p[p.length-1];
+    if (Math.hypot(pts[i].x - q.x, pts[i].y - q.y) > 0.01) p.push(pts[i]);
+  }
+  const out = [p[0]];
+  for (let i = 1; i < p.length - 1; i++) {
+    const a = p[i-1], b = p[i], c = p[i+1];
+    const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
+    const ux = (b.x - a.x)/l1, uy = (b.y - a.y)/l1, wx = (c.x - b.x)/l2, wy = (c.y - b.y)/l2;
+    if (Math.abs(ux*wy - uy*wx) < 1e-6) { out.push(b); continue; }
+    const rr = Math.min(r, l1, l2);
+    const s = { x: b.x - ux*rr, y: b.y - uy*rr }, e = { x: b.x + wx*rr, y: b.y + wy*rr };
+    // Um trecho a cada ~1,5 px de curva: com trechos longos a borda de fora da curva abre frestas entre as fatias
+    const n = Math.max(8, Math.ceil(rr * Math.PI/2 / 1.5));
+    for (let k = 0; k <= n; k++) {
+      const t = k/n, mt = 1 - t;
+      out.push({ x: mt*mt*s.x + 2*mt*t*b.x + t*t*e.x, y: mt*mt*s.y + 2*mt*t*b.y + t*t*e.y });
+    }
+  }
+  if (p.length > 1) out.push(p[p.length-1]);
+  return out;
+}
+
+function pathLength(p) {
+  let len = 0;
+  for (let i = 1; i < p.length; i++) len += Math.hypot(p[i].x - p[i-1].x, p[i].y - p[i-1].y);
+  return len;
+}
+
+// Chama fn para cada trecho reto do corpo, da cabeça ao rabo; `ang` leva o eixo y local para o rabo
+function forEachSegment(pieces, fn) {
+  let s = 0;
+  for (const p of pieces) {
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i-1], b = p[i];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (!len) continue;
+      const dx = (b.x - a.x)/len, dy = (b.y - a.y)/len;
+      fn(a.x, a.y, dx, dy, Math.atan2(-dx, dy), s, len);
+      s += len;
+    }
+  }
+}
+
+// Monta o caminho só até `maxLen` px a partir da cabeça, deslocado `dx` px na horizontal
+function tracePieces(pieces, maxLen, dx) {
+  ctx.beginPath();
+  let s = 0;
+  for (const p of pieces) {
+    ctx.moveTo(p[0].x + dx, p[0].y);
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i-1], b = p[i];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (s + len >= maxLen) {
+        const t = len ? (maxLen - s)/len : 0;
+        ctx.lineTo(a.x + (b.x - a.x)*t + dx, a.y + (b.y - a.y)*t);
+        return;
+      }
+      ctx.lineTo(b.x + dx, b.y);
+      s += len;
+    }
+  }
+}
+
+// Reduz pela metade a cada passo: reduzir de uma vez só serrilha a imagem
+function scaledCopy(img, sy, sh, dw, dh) {
+  let src = img, x = 0, y = sy, w = img.naturalWidth || img.width, h = sh;
+  while (w/2 >= dw && h/2 >= dh) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w/2)); c.height = Math.max(1, Math.round(h/2));
+    c.getContext("2d").drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+    src = c; x = 0; y = 0; w = c.width; h = c.height;
+  }
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(dw)); out.height = Math.max(1, Math.round(dh));
+  const octx = out.getContext("2d");
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(src, x, y, w, h, 0, 0, out.width, out.height);
+  return out;
+}
+
+// Linhas preenchidas de uma imagem: extensão horizontal e brilho na coluna central
+function measureImage(img) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const cx = c.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, w, h).data;
+  const opaque = (x, y) => d[(y*w + x)*4 + 3] > 128;
+  const dark   = (x, y) => { const i = (y*w + x)*4; return (d[i] + d[i+1] + d[i+2]) / 3 < 40; };
+  const widthAt = y => {
+    let l = -1, r = -1;
+    for (let x = 0; x < w; x++) if (opaque(x, y)) { if (l < 0) l = x; r = x; }
+    return l < 0 ? 0 : r - l + 1;
+  };
+  const mid = w >> 1;
+  // Topo e base do recheio na coluna central, pulando o contorno escuro
+  let top = 0;
+  while (top < h && !opaque(mid, top)) top++;
+  while (top < h && dark(mid, top)) top++;
+  let bottom = h - 1;
+  while (bottom > 0 && !opaque(mid, bottom)) bottom--;
+  while (bottom > 0 && dark(mid, bottom)) bottom--;
+  const topAt = x => { let y = 0; while (y < h && !opaque(x, y)) y++; return y; };
+  let firstRow = 0; while (firstRow < h - 1 && !widthAt(firstRow)) firstRow++;
+  let lastRow = h - 1; while (lastRow > firstRow && !widthAt(lastRow)) lastRow--;
+  return { w, h, d, widthAt, topAt, top, bottom, firstRow, lastRow };
+}
+
+// Distância em que o desenho de uma coluna de corpo se repete, medida numa cópia reduzida
+function repeatLength(m) {
+  const k = 4, W = Math.floor(m.w / k), H = Math.floor(m.h / k);
+  const c = document.createElement("canvas");
+  c.width = m.w; c.height = m.h;
+  c.getContext("2d").putImageData(new ImageData(m.d, m.w, m.h), 0, 0);
+  const s = document.createElement("canvas");
+  s.width = W; s.height = H;
+  const sctx = s.getContext("2d", { willReadFrequently: true });
+  sctx.imageSmoothingQuality = "high";
+  sctx.drawImage(c, 0, 0, W, H);
+  const p = sctx.getImageData(0, 0, W, H).data;
+  const y0 = Math.ceil(m.firstRow / k), y1 = Math.floor(m.lastRow / k);
+  let l = W, r = 0;
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < W; x++) if (p[(y*W + x)*4 + 3] > 128) { if (x < l) l = x; if (x > r) r = x; }
+  const rowDiff = (ya, yb) => {
+    let t = 0, n = 0;
+    for (let x = l; x <= r; x += 2, n++) {
+      const a = (ya*W + x)*4, b = (yb*W + x)*4;
+      t += Math.abs(p[a]-p[b]) + Math.abs(p[a+1]-p[b+1]) + Math.abs(p[a+2]-p[b+2]) + Math.abs(p[a+3]-p[b+3]);
+    }
+    return t / n;
+  };
+  const span = y1 - y0;
+  let best = span, bestDiff = Infinity;
+  for (let P = Math.floor(span*0.12); P <= Math.floor(span*0.9); P++) {
+    let t = 0, n = 0;
+    for (let y = y0 + 2; y < y1 - P - 2; y++, n++) t += rowDiff(y, y + P);
+    if (n >= 8 && t/n < bestDiff) { bestDiff = t/n; best = P; }
+  }
+  const start = y0 + Math.floor((span - best) / 2);
+  return { top: start * k, bottom: (start + best) * k };
+}
+
+function partGeometry(head, body, tail) {
+  const mh = measureImage(head), mb = measureImage(body), mt = measureImage(tail);
+
+  // Cabeça: a linha mais larga na metade de cima; o pescoço é o primeiro estreitamento abaixo dela
+  const headH = mh.lastRow - mh.firstRow;
+  let cheekY = mh.firstRow, cheekW = 0;
+  for (let y = mh.firstRow; y < mh.firstRow + headH/2; y++) {
+    const wy = mh.widthAt(y);
+    if (wy > cheekW) { cheekW = wy; cheekY = y; }
+  }
+  let neckY = cheekY, neckW = cheekW;
+  for (let y = cheekY; y <= mh.lastRow; y++) {
+    const wy = mh.widthAt(y);
+    if (wy && wy < neckW) { neckW = wy; neckY = y; }
+    else if (wy > neckW * 1.03 && y > neckY + headH*0.02) break;
+  }
+
+  // Corpo desenhado como anel tem a borda de cima côncava e contorno: usa o recheio entre os contornos.
+  // Corpo desenhado como coluna cortada reta: usa um trecho do tamanho exato da repetição do desenho.
+  const mid = mb.w >> 1;
+  let sideTop = mb.h;
+  for (let x = Math.floor(mb.w*0.35); x < mb.w*0.65; x++) sideTop = Math.min(sideTop, mb.topAt(x));
+  const isRing = mb.topAt(mid) - sideTop > mb.h * 0.02;
+  const band = isRing ? { top: mb.top, bottom: mb.bottom } : repeatLength(mb);
+  const widths = [];
+  for (let y = band.top; y < band.bottom; y += 4) widths.push(mb.widthAt(y));
+  widths.sort((a, b) => a - b);
+
+  return {
+    head: { neckY, neckW, cheekY },
+    body: { top: band.top, bottom: band.bottom, visibleW: widths[widths.length >> 1] },
+    tail: { top: mt.top, bottom: mt.bottom },
+  };
+}
+
+const partCache = new Map();
+function partTextures(parts, bodyW, scale) {
+  const key = `${Math.round(bodyW*scale)}`;
+  const cached = partCache.get(parts);
+  if (cached && cached.key === key) return cached;
+  const { head, body, tail, geo } = parts;
+  const sb = bodyW / geo.body.visibleW;
+  const sh = bodyW / geo.head.neckW;
+  const bodyRows = geo.body.bottom - geo.body.top;
+  const tailRows = geo.tail.bottom - geo.tail.top;
+  // O anel ganha no fim uma cópia do seu começo: a fatia que cruza a emenda entre dois anéis não fica cortada
+  const ring = scaledCopy(body, geo.body.top, bodyRows, body.naturalWidth*sb*scale, bodyRows*sb*scale);
+  const pad  = Math.ceil((SLICE_OVERLAP + 1) * scale);
+  const bodyTex = document.createElement("canvas");
+  bodyTex.width = ring.width; bodyTex.height = ring.height + pad;
+  bodyTex.getContext("2d").drawImage(ring, 0, 0);
+  bodyTex.getContext("2d").drawImage(ring, 0, 0, ring.width, pad, 0, ring.height, ring.width, pad);
+  // O pescoço some aos poucos sobre o corpo, que passa por baixo da cabeça: sem isso o recorte vira uma faixa reta
+  const headTex = scaledCopy(head, 0, geo.head.neckY, head.naturalWidth*sh*scale, geo.head.neckY*sh*scale);
+  const fadeFrom = (geo.head.neckY - (geo.head.neckY - geo.head.cheekY) * 0.45) / geo.head.neckY * headTex.height;
+  const hctx = headTex.getContext("2d");
+  const fade = hctx.createLinearGradient(0, fadeFrom, 0, headTex.height);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "rgba(0,0,0,1)");
+  hctx.globalCompositeOperation = "destination-out";
+  hctx.fillStyle = fade;
+  hctx.fillRect(0, fadeFrom, headTex.width, headTex.height - fadeFrom);
+  const tex = {
+    key,
+    body: bodyTex,
+    bodyRows: ring.height,
+    tail: scaledCopy(tail, geo.tail.top, tailRows, tail.naturalWidth*sb*scale, tailRows*sb*scale),
+    head: headTex,
+    ringLen: bodyRows * sb,
+    tailLen: tailRows * sb,
+    headAnchor: geo.head.cheekY * sh,
+  };
+  partCache.set(parts, tex);
+  return tex;
+}
+
+// Cabeça, dois anéis e rabo empilhados, para o cartão de escolha da skin
+function partsPreview(parts) {
+  const { head, body, tail, geo } = parts;
+  const unit = 60;
+  const sh = unit / geo.head.neckW, sb = unit / geo.body.visibleW;
+  const headH = geo.head.neckY * sh;
+  const ringH = (geo.body.bottom - geo.body.top) * sb;
+  const tailH = (geo.tail.bottom - geo.tail.top) * sb;
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(head.naturalWidth * sh);
+  c.height = Math.ceil(headH + ringH*2 + tailH);
+  const p = c.getContext("2d");
+  p.imageSmoothingQuality = "high";
+  const cx = c.width / 2;
+  let y = headH;
+  for (let i = 0; i < 2; i++) {
+    p.drawImage(body, 0, geo.body.top, body.naturalWidth, geo.body.bottom - geo.body.top, cx - body.naturalWidth*sb/2, y, body.naturalWidth*sb, ringH);
+    y += ringH;
+  }
+  p.drawImage(tail, 0, geo.tail.top, tail.naturalWidth, geo.tail.bottom - geo.tail.top, cx - tail.naturalWidth*sb/2, y, tail.naturalWidth*sb, tailH);
+  p.drawImage(head, 0, 0, head.naturalWidth, geo.head.neckY, cx - head.naturalWidth*sh/2, 0, head.naturalWidth*sh, headH);
+  return c.toDataURL();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -552,133 +845,113 @@ const Game = {
     const isGold   = this.skinIndex === 4;
     const progress = this.playing ? Math.min(this.timeSinceMove / this.moveInterval, 1) : 0;
 
-    // Procedural color palette per state (used when sprite missing)
-    let bodyCore, bodyEdge, headCore;
-    if (immune)        { bodyCore = '#ffe082'; bodyEdge = '#8a5e00'; headCore = '#fff5cc'; }
-    else if (speed)    { bodyCore = '#9af2ff'; bodyEdge = '#00485c'; headCore = '#ddfaff'; }
-    else if (isGold)   { bodyCore = '#ffd166'; bodyEdge = '#664400'; headCore = '#fff0c0'; }
-    else               { bodyCore = '#7df9d8'; bodyEdge = '#005a48'; headCore = '#d0fff0'; }
-
     let glowColor = "rgba(0,255,204,0.55)";
     let glowBlur  = 14;
     if (immune)  { glowColor = `rgba(255,215,0,${0.7+Math.sin(Date.now()/100)*0.3})`; glowBlur = 28; }
     else if (speed) { glowColor = "rgba(0,220,255,0.8)"; glowBlur = 22; }
     else if (isGold) { glowColor = "rgba(255,215,0,0.4)"; glowBlur = 18; }
 
-    const getPos = (i) => {
-      const c = this.snake[i], p = this.prevSnake[i] || c;
-      let px=p.x, py=p.y, cx=c.x, cy=c.y;
-      if (Math.abs(cx-px) > 1) { cx<px ? cx+=CFG.cols : px+=CFG.cols; }
-      if (Math.abs(cy-py) > 1) { cy<py ? cy+=CFG.rows : py+=CFG.rows; }
-      return {
-        x: boardX + (px + (cx-px)*progress)*CFG.gridSize + CFG.gridSize/2,
-        y: boardY + (py + (cy-py)*progress)*CFG.gridSize + CFG.gridSize/2,
-      };
-    };
+    const parts = Assets.parts[this.skinIndex];
+    if (parts) this.drawSnakeParts(parts, progress, glowColor, glowBlur);
+    else       this.drawSnakeLine(progress, glowColor, glowBlur);
+  },
 
-    const pts    = this.snake.map((_,i) => getPos(i));
-    const skin   = Assets.skins[this.skinIndex];
-    const skinOk = skin && skin.complete && skin.naturalWidth;
+  drawSnakeParts(parts, progress, glowColor, glowBlur) {
+    const g      = CFG.gridSize;
+    const scale  = ctx.getTransform().a;
+    const tex    = partTextures(parts, g * SNAKE_BODY_WIDTH, scale);
+    const pieces = bodyPieces(this.snake, this.prevSnake, progress).map(p => roundCorners(p, g/2));
+    const total  = pieces.reduce((sum, p) => sum + pathLength(p), 0);
+    const tailLen   = Math.min(tex.tailLen, total * 0.75);
+    const tailStart = total - tailLen;
+    const now    = Date.now();
+    const pulse  = s => 1 + Math.sin(now/190 + (s/g)*0.32) * 0.05;
 
     ctx.save();
+    ctx.lineJoin = ctx.lineCap = "round";
+
+    // Só a sombra do traço aparece (o traço fica fora da tela): brilha sob o corpo sem pintar a linha nas frestas das curvas
+    const off = 10000;
+    ctx.shadowColor   = glowColor;
+    ctx.shadowBlur    = glowBlur;
+    ctx.shadowOffsetX = off * scale;
+    ctx.strokeStyle   = "#000";
+    ctx.lineWidth     = g * SNAKE_BODY_WIDTH * 0.7;
+    tracePieces(pieces, tailStart + tailLen*0.4, -off);
+    ctx.stroke();
+
+    const first = pieces[0], head = first[0], from = first[1] || head;
+    const headRot = Math.atan2(head.y-from.y, head.x-from.x) + Math.PI/2;
+    const hw = tex.head.width / scale, hh = tex.head.height / scale;
+    const drawHead = (dx, dy = 0) => {
+      ctx.save();
+      ctx.translate(head.x + dx, head.y + dy); ctx.rotate(headRot);
+      ctx.drawImage(tex.head, -hw/2, -tex.headAnchor, hw, hh);
+      ctx.restore();
+    };
+    // Brilho da cabeça antes do corpo, para não pintar uma faixa sobre o pescoço
+    drawHead(-off);
+    ctx.shadowColor = "transparent";
+    ctx.shadowOffsetX = 0;
+
+    // Corpo e cabeça recortados no tabuleiro; perto da borda a cabeça aparece também do outro lado, como o corpo
+    ctx.beginPath(); ctx.rect(boardX, boardY, boardW, boardH); ctx.clip();
+    const reach = Math.max(hw, hh);
+    const headCopies = [[0, 0]];
+    if (head.x - boardX < reach)          headCopies.push([ boardW, 0]);
+    if (boardX + boardW - head.x < reach) headCopies.push([-boardW, 0]);
+    if (head.y - boardY < reach)          headCopies.push([0,  boardH]);
+    if (boardY + boardH - head.y < reach) headCopies.push([0, -boardH]);
+
+    // Cada trecho reto vira um desenho só, partido onde um anel termina e onde o rabo começa
+    forEachSegment(pieces, (ax, ay, dx, dy, ang, s0, len) => {
+      const c = Math.cos(ang), sn = Math.sin(ang);
+      const end = s0 + len;
+      let s = s0;
+      while (s < end - 1e-6) {
+        let next, src, v, f, h;
+        if (s < tailStart - 1e-6) {
+          // Anel e posição dentro dele saem da mesma conta: calculados separados, o arredondamento
+          // pode apontar para o anel seguinte com a posição no fim do anterior, fora da imagem
+          const ring = Math.floor(s / tex.ringLen + 1e-9);
+          v = Math.max(0, s - ring * tex.ringLen);
+          next = Math.min(end, tailStart, (ring + 1) * tex.ringLen);
+          src = tex.body; f = tex.bodyRows / tex.ringLen;
+          h = next - s + SLICE_OVERLAP;
+        } else {
+          next = end;
+          src = tex.tail; v = Math.max(0, s - tailStart); f = src.height / tailLen;
+          h = Math.min(next - s + SLICE_OVERLAP, tailLen - v);
+        }
+        h = Math.min(h, src.height / f - v);
+        if (h > 0) {
+          const t = s - s0, dw = src.width / scale * pulse(s);
+          ctx.setTransform(scale*c, scale*sn, -scale*sn, scale*c, scale*(ax + dx*t), scale*(ay + dy*t));
+          ctx.drawImage(src, 0, v*f, src.width, h*f, -dw/2, 0, dw, h);
+        }
+        s = next;
+      }
+    });
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    headCopies.forEach(([dx, dy]) => drawHead(dx, dy));
+    ctx.restore();
+  },
+
+  // Até as imagens da skin carregarem, a cobra aparece como uma linha no mesmo caminho
+  drawSnakeLine(progress, glowColor, glowBlur) {
+    const g = CFG.gridSize;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(boardX, boardY, boardW, boardH); ctx.clip();
+    ctx.lineJoin = ctx.lineCap = "round";
     ctx.shadowColor = glowColor;
     ctx.shadowBlur  = glowBlur;
-
-    // Body segments
-    for (let i=1; i<pts.length-1; i++) {
-      const p = pts[i], prev = pts[i-1], next = pts[i+1];
-      const dPrev = Math.hypot(p.x-prev.x, p.y-prev.y);
-      const dNext = Math.hypot(next.x-p.x, next.y-p.y);
-      let rot;
-      if (dPrev < CFG.gridSize*2 && dNext < CFG.gridSize*2) {
-        const aPrev = Math.atan2(p.y-prev.y, p.x-prev.x);
-        const aNext = Math.atan2(next.y-p.y, next.x-p.x);
-        let d = aNext - aPrev;
-        while (d < -Math.PI) d += Math.PI*2;
-        while (d >  Math.PI) d -= Math.PI*2;
-        rot = aPrev + d*0.5 + Math.PI/2;
-      } else { rot = Math.atan2(next.y-p.y, next.x-p.x) + Math.PI/2; }
-
-      const taper = 1 - (i/pts.length)*0.38;
-      const pulse = 1 + Math.sin(Date.now()/190 + i*0.32) * 0.05;
-      const sz = CFG.gridSize * 1.48 * taper * pulse;
-
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(rot);
-      if (skinOk) {
-        ctx.drawImage(skin, 0, skin.naturalHeight*0.44, skin.naturalWidth, skin.naturalHeight*0.12, -sz/2,-sz/2,sz,sz);
-      } else {
-        // procedural orb body with rim shading
-        const r = sz/2;
-        const g = ctx.createRadialGradient(-r*0.3, -r*0.3, 0, 0, 0, r);
-        g.addColorStop(0,    '#ffffff');
-        g.addColorStop(0.18, bodyCore);
-        g.addColorStop(1,    bodyEdge);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Head & tail
-    pts.forEach((p, idx) => {
-      if (idx !== 0 && idx !== pts.length-1) return;
-      let rot = 0;
-      if (idx === 0) {
-        if (pts.length > 1) {
-          const np = pts[1];
-          let dx=p.x-np.x, dy=p.y-np.y;
-          if (Math.abs(dx)>CFG.gridSize*2) dx=0;
-          if (Math.abs(dy)>CFG.gridSize*2) dy=0;
-          rot = Math.atan2(dy,dx) + Math.PI/2;
-        }
-      } else {
-        const pp = pts[idx-1];
-        let dx=pp.x-p.x, dy=pp.y-p.y;
-        if (Math.abs(dx)>CFG.gridSize*2) dx=0;
-        if (Math.abs(dy)>CFG.gridSize*2) dy=0;
-        rot = Math.atan2(dy,dx) + Math.PI/2;
-      }
-      const taper = idx===0 ? 1 : 0.58;
-      const sz = CFG.gridSize * 1.58 * taper;
-      ctx.save();
-      ctx.translate(p.x,p.y); ctx.rotate(rot);
-      if (skinOk) {
-        const sy2 = idx===0 ? 0 : skin.naturalHeight*0.85;
-        const sh  = skin.naturalHeight*0.15;
-        ctx.drawImage(skin, 0,sy2, skin.naturalWidth,sh, -sz/2,-sz/2,sz,sz);
-      } else {
-        const r = sz/2;
-        if (idx === 0) {
-          // Head: brighter orb + eyes pointing forward
-          const g = ctx.createRadialGradient(-r*0.3, -r*0.3, 0, 0, 0, r);
-          g.addColorStop(0,    '#ffffff');
-          g.addColorStop(0.15, headCore);
-          g.addColorStop(0.75, bodyCore);
-          g.addColorStop(1,    bodyEdge);
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-          // Eyes: two small black dots ahead
-          const ex = r*0.32, ey = -r*0.28;
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#0a0a14';
-          ctx.beginPath(); ctx.arc(-ex, ey, r*0.13, 0, Math.PI*2); ctx.fill();
-          ctx.beginPath(); ctx.arc( ex, ey, r*0.13, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(-ex+r*0.04, ey-r*0.04, r*0.045, 0, Math.PI*2); ctx.fill();
-          ctx.beginPath(); ctx.arc( ex+r*0.04, ey-r*0.04, r*0.045, 0, Math.PI*2); ctx.fill();
-        } else {
-          // Tail: smaller orb
-          const g = ctx.createRadialGradient(-r*0.25, -r*0.25, 0, 0, 0, r);
-          g.addColorStop(0,    bodyCore);
-          g.addColorStop(1,    bodyEdge);
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-        }
-      }
-      ctx.restore();
+    ctx.strokeStyle = CFG.colors.accent;
+    ctx.lineWidth   = g * SNAKE_BODY_WIDTH * 0.6;
+    bodyPieces(this.snake, this.prevSnake, progress).map(p => roundCorners(p, g/2)).forEach(p => {
+      ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+      ctx.stroke();
     });
-
     ctx.restore();
   },
 };
@@ -741,8 +1014,8 @@ const UI = {
         }
       };
       const countEl = document.getElementById("skin-count");
-      if (countEl) countEl.textContent = `${Game.skinIndex + 1} / 6`;
-      for (let i=0;i<6;i++) {
+      if (countEl) countEl.textContent = `${Game.skinIndex + 1} / ${SKIN_COUNT}`;
+      for (let i=0;i<SKIN_COUNT;i++) {
         const isChamp = i===4;
         const isGift  = i===5;
         const hasGift = localStorage.getItem("snake_has_gift_skin")==="true";
@@ -759,8 +1032,8 @@ const UI = {
           ${isChamp ? '<div class="skin-badge"><svg width="10" height="10" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-crown"/></svg></div>' : ''}
           ${locked ? '<div class="lock-icon"><svg width="10" height="10" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-lock"/></svg></div>' : ''}
         `;
-        const src = Assets.skins[i].src;
-        if (src && Assets.skins[i].complete && Assets.skins[i].naturalWidth) {
+        const src = Assets.parts[i]?.preview;
+        if (src) {
           const img = document.createElement("img");
           img.src = src;
           card.insertBefore(img, card.firstChild);

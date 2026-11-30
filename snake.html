@@ -17,9 +17,6 @@
 <!-- ════════════ SVG ICON DEFS ════════════ -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <defs>
-    <symbol id="ico-bolt" viewBox="0 0 24 24"><polygon points="13 2 4.5 13.5 11 13.5 11 22 19.5 10.5 13 10.5 13 2" fill="currentColor"/></symbol>
-    <symbol id="ico-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.5C16.5 22.15 20 17.25 20 12V6L12 2z"/></symbol>
-    <symbol id="ico-gem" viewBox="0 0 24 24"><polygon points="12 2 22 9 18 22 6 22 2 9 12 2" fill="currentColor"/></symbol>
     <symbol id="ico-crown" viewBox="0 0 24 24"><polygon points="2 20 6 10 12 15 18 10 22 20 2 20" fill="currentColor"/></symbol>
     <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></symbol>
@@ -74,12 +71,12 @@
 
   <div id="boost-bar">
     <div class="boost-pill speed" id="boost-speed">
-      <svg aria-hidden="true" style="width:13px;height:13px"><use href="#ico-bolt"/></svg>
+      <img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_turbo.png" alt="" />
       <span>TURBO</span>
       <div class="boost-timer-track"><div class="boost-timer-fill" id="boost-speed-fill"></div></div>
     </div>
     <div class="boost-pill immortal" id="boost-immortal">
-      <svg aria-hidden="true" style="width:13px;height:13px"><use href="#ico-shield"/></svg>
+      <img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_escudo.png" alt="" />
       <span>SHIELD</span>
       <div class="boost-timer-track"><div class="boost-timer-fill" id="boost-immortal-fill"></div></div>
     </div>
@@ -106,15 +103,15 @@
     </div>
     <div class="helper-divider"></div>
     <div class="helper-row">
-      <span class="helper-key" style="color:var(--cyan-2);border-color:rgba(0,220,255,0.4)"><svg aria-hidden="true"><use href="#ico-bolt"/></svg></span>
+      <span class="helper-key" style="border-color:rgba(0,220,255,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_turbo.png" alt="" /></span>
       <span>Turbo</span>
     </div>
     <div class="helper-row">
-      <span class="helper-key" style="color:var(--gold);border-color:rgba(255,209,102,0.4)"><svg aria-hidden="true"><use href="#ico-shield"/></svg></span>
+      <span class="helper-key" style="border-color:rgba(255,209,102,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_escudo.png" alt="" /></span>
       <span>Escudo</span>
     </div>
     <div class="helper-row">
-      <span class="helper-key" style="color:var(--magenta);border-color:rgba(255,102,204,0.4)"><svg aria-hidden="true"><use href="#ico-gem"/></svg></span>
+      <span class="helper-key" style="border-color:rgba(255,102,204,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_pontos.png" alt="" /></span>
       <span>+500</span>
     </div>
   </div>

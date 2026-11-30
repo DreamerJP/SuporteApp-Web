@@ -176,6 +176,7 @@
       overflow: hidden;
     }
     .boost-pill.active { display: flex; }
+    .boost-pill .effect-icon { width: 20px; height: 20px; }
     .boost-pill.speed    { color: var(--cyan-2); border-color: rgba(0, 220, 255, 0.35); }
     .boost-pill.immortal { color: var(--gold);   border-color: rgba(255, 209, 102, 0.4); }
     .boost-timer-track {
@@ -1151,7 +1152,7 @@
       letter-spacing: 0.5px;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .helper-key svg { width: 11px; height: 11px; vertical-align: middle; }
+    .helper-key .effect-icon { width: 16px; height: 16px; }
     .helper-divider {
       height: 1px;
       background: var(--line-soft);
