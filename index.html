@@ -70,14 +70,20 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      scrollbar-width: thin;
-      scrollbar-color: var(--accent) var(--bg);
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Chrome ignora as regras ::-webkit-scrollbar quando scrollbar-color está definido (herdado do body) */
+    @supports not selector(::-webkit-scrollbar) {
+      body {
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent) var(--bg);
+      }
+    }
 
     /* ─── SVG Icons ──────────────────────────────────────────────────────────── */
     .icon {
@@ -1580,7 +1586,7 @@
       const settingsPanel = document.getElementById("settings-panel");
       const notepadPanel  = document.getElementById("notepad-panel");
 
-      if (confirmModal.classList.contains("active"))       confirmModal.classList.remove("active");
+      if (confirmModal.classList.contains("active"))       closeConfirmModal();
       else if (editModal.classList.contains("active"))     closeEditModal();
       else if (easterModal.classList.contains("active"))   closeEasterEgg();
       else if (!settingsPanel.classList.contains("collapsed")) toggleSettings();
@@ -2117,10 +2123,12 @@
       }
 
       modal.classList.add("active");
+      syncBackgroundInert();
     }
 
     function closeEditModal() {
       document.getElementById("edit-modal").classList.remove("active");
+      syncBackgroundInert();
     }
 
     function saveText() {
@@ -2221,10 +2229,28 @@
       btn.textContent = confirmLabel;
       btn.onclick = () => { closeConfirmModal(); if (typeof onConfirm === "function") onConfirm(); };
       document.getElementById("confirm-modal").classList.add("active");
+      syncBackgroundInert();
     }
 
     function closeConfirmModal() {
       document.getElementById("confirm-modal").classList.remove("active");
+      syncBackgroundInert();
+    }
+
+    let focusBeforeModal = null;
+
+    function syncBackgroundInert() {
+      const anyOpen = !!document.querySelector(".modal-overlay.active");
+      const header  = document.getElementById("app-header");
+      const main    = document.getElementById("app-main");
+
+      if (anyOpen && !main.inert) focusBeforeModal = document.activeElement;
+      header.inert = anyOpen;
+      main.inert   = anyOpen;
+      if (!anyOpen && focusBeforeModal) {
+        focusBeforeModal.focus();
+        focusBeforeModal = null;
+      }
     }
 
     // ─── Data Management ──────────────────────────────────────────────────────────
@@ -2347,6 +2373,7 @@
       document.body.classList.add("easter-egg-active");
       document.getElementById("easter-egg-frame").src = "snake.html";
       document.getElementById("easter-egg-modal").classList.add("active");
+      syncBackgroundInert();
       showToast("🌌 Conexão espacial estabelecida...");
     }
 
@@ -2354,6 +2381,7 @@
       document.body.classList.remove("easter-egg-active");
       document.getElementById("easter-egg-frame").src = "";
       document.getElementById("easter-egg-modal").classList.remove("active");
+      syncBackgroundInert();
     }
 
     // ─── Spotlight Search ─────────────────────────────────────────────────────────

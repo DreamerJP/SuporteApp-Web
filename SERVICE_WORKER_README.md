@@ -1,4 +1,4 @@
-# SuporteApp Web 3.8.3 - Service Worker
+# SuporteApp Web - Service Worker
 
 ## O que é o Service Worker?
 
@@ -20,12 +20,15 @@ O arquivo `sw.js` é um Service Worker que melhora a experiência do SuporteApp 
 Para o app funcionar completamente, você precisa ter na mesma pasta:
 
 ```
-📁 SuporteApp Web 3.8/
+📁 SuporteApp-Web/
 ├── index.html          (arquivo principal)
 ├── manifest.json       (configuração do PWA)
-├── sw.js              (Service Worker - NOVO!)
-├── favicon.png        (ícone do app)
-└── texts.json         (seus textos/scripts)
+├── sw.js               (Service Worker)
+├── texts.json          (textos de exemplo da primeira visita)
+├── snake.html          (jogo escondido)
+└── assets/
+    ├── SuporteApp-Assets/   (ícones e capturas de tela)
+    └── SnakeAssets/         (arquivos do jogo)
 ```
 
 ## Como Funciona?
@@ -56,18 +59,18 @@ Quando você atualizar o app:
 **Método Recomendado (mais fácil e seguro):**
 
 1. **Faça backup primeiro:**
-   - Abra Configurações (⚙️)
-   - Clique em "📤 Baixar Backup" (salva textos, configurações e anotações)
+   - Abra Config (⚙️) > Backup & Dados
+   - Em "Backup completo", clique em "Exportar" (salva textos, configurações e anotações)
 
 2. **Limpe tudo:**
    - Pressione `F12` → DevTools
    - Vá em "Application" > "Storage"
    - Clique em "Clear site data"
-   - **OU** use o botão "⚠ Resetar Tudo" nas configurações
+   - **OU** use o botão "Resetar Dados e Cache" em Config > Backup & Dados
 
 3. **Restaure seus dados:**
-   - Abra Configurações (⚙️)
-   - Clique em "� Restaurar Backup"
+   - Abra Config (⚙️) > Backup & Dados
+   - Em "Backup completo", clique em "Importar"
    - Selecione o arquivo que você baixou
 
 **Pronto!** O Service Worker se registra automaticamente quando você recarregar a página.
