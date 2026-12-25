@@ -2,276 +2,108 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COSMIC SNAKE: REBORN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cosmic Snake</title>
   <link rel="icon" type="image/x-icon" href="assets/SuporteApp-Assets/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
-
+  <link rel="preload" href="assets/SnakeAssets/Letras/jost.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/SnakeAssets/Letras/russo.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="assets/SnakeAssets/snake.css" />
-
 </head>
-<body>
+<body data-tela="abertura">
 
-<!-- ════════════ SVG ICON DEFS ════════════ -->
-<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
-  <defs>
-    <symbol id="ico-crown" viewBox="0 0 24 24"><polygon points="2 20 6 10 12 15 18 10 22 20 2 20" fill="currentColor"/></symbol>
-    <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-    <symbol id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></symbol>
-    <symbol id="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
-    <symbol id="ico-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></symbol>
-    <symbol id="ico-medal-1" viewBox="0 0 24 24"><circle cx="12" cy="15" r="7" fill="#ffd700"/><text x="12" y="19.5" font-size="9" text-anchor="middle" fill="#000" font-weight="bold" font-family="sans-serif">1</text><polyline points="8 8 12 2 16 8" fill="none" stroke="#ffd700" stroke-width="1.5"/></symbol>
-    <symbol id="ico-medal-2" viewBox="0 0 24 24"><circle cx="12" cy="15" r="7" fill="#c0c0c0"/><text x="12" y="19.5" font-size="9" text-anchor="middle" fill="#000" font-weight="bold" font-family="sans-serif">2</text><polyline points="8 8 12 2 16 8" fill="none" stroke="#c0c0c0" stroke-width="1.5"/></symbol>
-    <symbol id="ico-medal-3" viewBox="0 0 24 24"><circle cx="12" cy="15" r="7" fill="#cd7f32"/><text x="12" y="19.5" font-size="9" text-anchor="middle" fill="#000" font-weight="bold" font-family="sans-serif">3</text><polyline points="8 8 12 2 16 8" fill="none" stroke="#cd7f32" stroke-width="1.5"/></symbol>
-    <symbol id="ico-arrow-up" viewBox="0 0 24 24"><polygon points="12 4 20 18 4 18" fill="currentColor"/></symbol>
-    <symbol id="ico-arrow-down" viewBox="0 0 24 24"><polygon points="12 20 4 6 20 6" fill="currentColor"/></symbol>
-    <symbol id="ico-arrow-left" viewBox="0 0 24 24"><polygon points="4 12 18 4 18 20" fill="currentColor"/></symbol>
-    <symbol id="ico-arrow-right" viewBox="0 0 24 24"><polygon points="20 12 6 4 6 20" fill="currentColor"/></symbol>
-    <symbol id="ico-joystick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3"/><line x1="12" y1="11" x2="12" y2="19"/><path d="M8 19h8"/></symbol>
-    <symbol id="ico-swipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 0 1 4 0v5"/><path d="M13 11a2 2 0 0 1 4 0v3"/><path d="M17 14a2 2 0 0 1 4 0v2a8 8 0 0 1-8 8H9a8 8 0 0 1-8-8v-1a2 2 0 0 1 4 0"/></symbol>
-    <symbol id="ico-dpad" viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="2" width="8" height="20" rx="2"/><rect x="2" y="8" width="20" height="8" rx="2"/></symbol>
-    <symbol id="ico-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="4 12 9 6 9 18" fill="currentColor" stroke="none"/><polygon points="20 12 15 6 15 18" fill="currentColor" stroke="none"/></symbol>
-  </defs>
-</svg>
+<canvas id="cena"></canvas>
 
-<!-- ════════════ CANVASES ════════════ -->
-<canvas id="bg-canvas"></canvas>
-<canvas id="game-canvas"></canvas>
-
-<!-- ════════════ LOADING ════════════ -->
-<div id="loading-screen">
-  <div class="loading-eyebrow">// boot · system online</div>
-  <div class="loading-logo">COSMIC<span class="accent">SNAKE</span></div>
-  <div class="loading-bar-track">
-    <div class="loading-bar-fill"></div>
+<div class="placar" data-tela-de="jogo pausa">
+  <div class="numeros">
+    <p class="principal"><span>Pontos</span><b id="pontos">0</b></p>
+    <p><span>Recorde</span><b id="recorde">0</b></p>
+    <p><span>Tamanho</span><b id="tamanho">3</b></p>
   </div>
-  <div class="loading-text">CARREGANDO UNIVERSO</div>
-</div>
-
-<!-- ════════════ HUD ════════════ -->
-<div id="hud">
-  <div id="score-panel">
-    <div class="score-block">
-      <div class="score-label">Score</div>
-      <div class="score-value primary" id="hud-score">0</div>
-    </div>
-    <div class="score-block">
-      <div class="score-label">Recorde</div>
-      <div class="score-value best" id="hud-best">0</div>
-    </div>
-    <div class="score-block">
-      <div class="score-label">Tamanho</div>
-      <div class="score-value dim" id="hud-len">3</div>
-    </div>
-  </div>
-
-  <div id="boost-bar">
-    <div class="boost-pill speed" id="boost-speed">
-      <img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_turbo.png" alt="" />
-      <span>TURBO</span>
-      <div class="boost-timer-track"><div class="boost-timer-fill" id="boost-speed-fill"></div></div>
-    </div>
-    <div class="boost-pill immortal" id="boost-immortal">
-      <img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_escudo.png" alt="" />
-      <span>SHIELD</span>
-      <div class="boost-timer-track"><div class="boost-timer-fill" id="boost-immortal-fill"></div></div>
-    </div>
-  </div>
-
-  <div id="fps-meter" aria-hidden="true">FPS<span class="fps-num">0</span></div>
-  <div id="mute-btn" onclick="UI.toggleMute()" title="Som"><svg aria-hidden="true"><use href="#ico-sound-on"/></svg></div>
-
-  <!-- Controls Helper (auto-hides after 5s, returns on idle) -->
-  <div id="controls-helper">
-    <div class="helper-title">CONTROLES</div>
-    <div class="helper-row">
-      <span class="helper-key">↑↓←→</span>
-      <span>Mover</span>
-    </div>
-    <div class="helper-row">
-      <span class="helper-key">WASD</span>
-      <span>Mover</span>
-    </div>
-    <div class="helper-divider"></div>
-    <div class="helper-row">
-      <span class="helper-key">P · ESC</span>
-      <span>Pausar</span>
-    </div>
-    <div class="helper-divider"></div>
-    <div class="helper-row">
-      <span class="helper-key" style="border-color:rgba(0,220,255,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_turbo.png" alt="" /></span>
-      <span>Turbo</span>
-    </div>
-    <div class="helper-row">
-      <span class="helper-key" style="border-color:rgba(255,209,102,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_escudo.png" alt="" /></span>
-      <span>Escudo</span>
-    </div>
-    <div class="helper-row">
-      <span class="helper-key" style="border-color:rgba(255,102,204,0.4)"><img class="effect-icon" src="assets/SnakeAssets/Imagens/efeito_pontos.png" alt="" /></span>
-      <span>+500</span>
-    </div>
+  <div class="acoes">
+    <button id="pausar">Pausar</button>
+    <p id="ajuda"></p>
+    <p class="efeito" id="efeito-turbo"><span>Turbo</span><b id="resta-turbo"></b></p>
+    <p class="efeito" id="efeito-escudo"><span>Escudo</span><b id="resta-escudo"></b></p>
   </div>
 </div>
 
-<!-- ════════════ PAUSE ════════════ -->
-<div id="pause-overlay">
-  <div class="pause-content">
-    <div class="pause-eyebrow">// sistema em espera</div>
-    <div class="pause-title">PAUSADO</div>
-    <div class="pause-hint">pressione <kbd>P</kbd> · <kbd>ESC</kbd> · <kbd>Espaço</kbd> para continuar</div>
-  </div>
+<div id="dedo" hidden><div id="pino"></div></div>
+<div id="setas" hidden>
+  <button data-rumo="cima" aria-label="Cima"></button><button data-rumo="esquerda" aria-label="Esquerda"></button><button data-rumo="direita" aria-label="Direita"></button><button data-rumo="baixo" aria-label="Baixo"></button>
+</div>
+<div id="lados" hidden>
+  <div><button data-rumo="cima" aria-label="Cima"></button><button data-rumo="esquerda" aria-label="Esquerda"></button><button data-rumo="baixo" aria-label="Baixo"></button></div>
+  <div><button data-rumo="cima" aria-label="Cima"></button><button data-rumo="direita" aria-label="Direita"></button><button data-rumo="baixo" aria-label="Baixo"></button></div>
 </div>
 
-<!-- ════════════ TOAST ════════════ -->
-<div id="toast"></div>
+<main class="tela menu" data-tela-de="menu" inert>
+  <h1>Cosmic Snake</h1>
+  <div id="vitrine" role="group" aria-label="Escolha a skin"></div>
+  <p id="recado" role="status"></p>
+  <nav>
+    <button class="forte" id="jogar">Jogar</button>
+    <button id="ver-controles">Controles</button>
+    <button id="ver-ranking">Ranking</button>
+    <button class="som">Som ligado</button>
+  </nav>
+</main>
 
-<!-- ════════════ PRESENT ════════════ -->
-<div id="present-overlay">
-  <div class="present-panel">
-    <span class="corner tl"></span><span class="corner tr"></span>
-    <span class="corner bl"></span><span class="corner br"></span>
-    <div class="present-scanbar"></div>
+<section class="tela painel" data-tela-de="controles" inert>
+  <div class="placa">
+    <h2>Controles</h2>
+    <p>No teclado, use as setas ou WASD para virar e P, Esc ou Espaço para pausar.</p>
+    <p>Na tela de toque, escolha como jogar:</p>
+    <div id="modos"></div>
+    <nav><button class="forte voltar">Voltar ao menu</button></nav>
+  </div>
+</section>
 
-    <div class="gift-stage" aria-hidden="true">
-      <div class="gift-ring r1"></div>
-      <div class="gift-ring r2"></div>
-      <div class="gift-ring r3"></div>
-      <img class="gift-icon" src="assets/SnakeAssets/Imagens/gift_icon.png" alt="" />
-      <div class="gift-glow"></div>
+<section class="tela painel" data-tela-de="ranking" inert>
+  <div class="placa">
+    <h2>Ranking mundial</h2>
+    <p id="origem-ranking" role="status"></p>
+    <ol class="lista" id="lista-ranking"></ol>
+    <p class="nota">ID <span id="numero"></span></p>
+    <nav><button class="forte voltar">Voltar ao menu</button></nav>
+  </div>
+</section>
+
+<section class="tela painel" id="tela-pausa" data-tela-de="pausa" inert>
+  <div class="placa">
+    <h2>Pausado</h2>
+    <nav><button class="forte" id="continuar">Continuar</button><button class="som">Som ligado</button><button id="sair-pausa">Sair para o menu</button></nav>
+  </div>
+</section>
+
+<section class="tela painel" data-tela-de="fim" inert>
+  <div class="placa">
+    <div class="resultado">
+      <h2 id="fim-titulo">Fim de jogo</h2>
+      <p class="total" id="fim-pontos">0</p>
+      <p id="fim-dados"></p>
+      <label for="nome" id="chamada"></label>
+      <p id="envio" role="status"></p>
     </div>
-
-    <div class="present-heading">PRESENTE RECEBIDO</div>
-    <div class="present-msg" id="present-msg">"Você recebeu um presente especial!"</div>
-    <button class="btn gold" onclick="UI.claimGift()">RESGATAR PRESENTE</button>
-  </div>
-</div>
-
-<!-- ════════════ MOBILE CONTROLS ════════════ -->
-<div id="joystick-layer">
-  <div id="joybase" class="joybase">
-    <div id="joystick" class="joystick"></div>
-  </div>
-</div>
-
-<div id="dpad">
-  <div class="dpad-btn dpad-up" data-dir="up"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-up"/></svg></div>
-  <div class="dpad-btn dpad-down" data-dir="down"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-down"/></svg></div>
-  <div class="dpad-btn dpad-left" data-dir="left"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-left"/></svg></div>
-  <div class="dpad-btn dpad-right" data-dir="right"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-right"/></svg></div>
-  <div class="dpad-center"></div>
-</div>
-
-<div id="split-controls">
-  <div class="split-side left">
-    <div class="split-btn" data-dir="up"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-up"/></svg></div>
-    <div class="split-btn" data-dir="left"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-left"/></svg></div>
-    <div class="split-btn" data-dir="down"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-down"/></svg></div>
-  </div>
-  <div class="split-side right">
-    <div class="split-btn" data-dir="up"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-up"/></svg></div>
-    <div class="split-btn" data-dir="right"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-right"/></svg></div>
-    <div class="split-btn" data-dir="down"><svg width="22" height="22" aria-hidden="true" style="vertical-align:middle" ><use href="#ico-arrow-down"/></svg></div>
-  </div>
-</div>
-
-<!-- ════════════ SCREENS ════════════ -->
-
-<!-- START SCREEN -->
-<div class="screen active" id="screen-start">
-  <div class="panel">
-    <span class="corner tl"></span><span class="corner tr"></span>
-    <span class="corner bl"></span><span class="corner br"></span>
-
-    <div class="panel-body">
-      <!-- Main Menu -->
-      <div class="panel-view active" id="view-main">
-        <div class="eyebrow">Deep Space · S.E.R.P.E.N.T.E.</div>
-        <div class="game-title">COSMIC<br><span class="accent">SNAKE</span></div>
-        <div class="tagline">domine o vácuo · consuma os mundos</div>
-
-        <div class="section-label">Selecionar nave <span class="count" id="skin-count">·</span></div>
-        <div class="skin-grid" id="skin-grid-main"></div>
-
-        <div class="btn-group">
-          <button class="btn" onclick="UI.startGame()"><svg aria-hidden="true"><use href="#ico-play"/></svg> INICIAR MISSÃO</button>
-          <button class="btn secondary" onclick="UI.showView('view-controls')">CONTROLES</button>
-          <button class="btn secondary" onclick="UI.showView('view-ranking'); UI.loadMenuRanking()">RANKING GLOBAL</button>
-        </div>
-
-        <div class="player-id-badge" id="player-id-display">ID -----</div>
-      </div>
-
-      <!-- Controls -->
-      <div class="panel-view" id="view-controls">
-        <button class="btn-back" onclick="UI.showView('view-main')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          VOLTAR
-        </button>
-        <div class="eyebrow">Configuração</div>
-        <h2>CONTROLES</h2>
-
-        <div class="control-list" id="control-list"></div>
-
-        <div class="keyboard-legend">
-          <div class="kbd-row"><span class="kbd">↑ ↓ ← →</span><span>mover</span></div>
-          <div class="kbd-row"><span class="kbd">W A S D</span><span>mover</span></div>
-          <div class="kbd-row"><span class="kbd">P · ESC</span><span>pausar</span></div>
-          <div class="kbd-row"><span class="kbd">Espaço</span><span>pausar</span></div>
-        </div>
-      </div>
-
-      <!-- Ranking -->
-      <div class="panel-view" id="view-ranking">
-        <button class="btn-back" onclick="UI.showView('view-main')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-          VOLTAR
-        </button>
-        <div class="eyebrow">Global Ranking</div>
-        <h2>PILOTOS DE ELITE</h2>
-        <ul class="score-list" id="menu-ranking-list"><li class="score-row" style="color:var(--text-faint);justify-content:center;">Carregando...</li></ul>
-      </div>
+    <div class="colocacao">
+      <ol class="lista" id="lista-fim"></ol>
+      <form id="registro" hidden><input id="nome" maxlength="10" placeholder="Seu nome" autocomplete="nickname" /><button class="forte" id="salvar">Salvar</button></form>
     </div>
+    <nav><button class="forte" id="jogar-de-novo">Jogar de novo</button><button id="sair-fim">Menu</button></nav>
   </div>
-</div>
+</section>
 
-<!-- GAME OVER SCREEN -->
-<div class="screen" id="screen-gameover">
-  <div class="panel">
-    <span class="corner tl"></span><span class="corner tr"></span>
-    <span class="corner bl"></span><span class="corner br"></span>
-
-    <div class="panel-body">
-      <h2 id="end-title" class="end-title">GAME OVER</h2>
-
-      <div class="end-hero">
-        <div class="final-score" id="end-score">0</div>
-        <div class="end-stats">
-          <span id="end-planets">0</span> planetas · tamanho <span id="end-maxlen">0</span> · <span id="end-time">0:00</span>
-        </div>
-      </div>
-
-      <div class="end-actions">
-        <button class="btn" onclick="UI.restartGame()"><svg aria-hidden="true"><use href="#ico-play"/></svg> JOGAR NOVAMENTE</button>
-        <button class="btn secondary" onclick="UI.goToMenu()">MENU</button>
-      </div>
-
-      <div class="new-record-banner" id="record-banner">
-        <div class="record-title">NOVO RECORDE MUNDIAL</div>
-        <div class="record-row">
-          <input class="name-input" id="player-name-input" placeholder="SEU NOME" maxlength="10" />
-          <button class="btn gold" id="save-btn" onclick="UI.saveScore()">SALVAR</button>
-        </div>
-      </div>
-
-      <h3>Top Pilotos</h3>
-      <ul class="score-list" id="gameover-ranking-list"></ul>
-    </div>
+<section class="tela painel presente" data-tela-de="presente" inert>
+  <div class="placa">
+    <h2 id="titulo-presente">Você recebeu um presente</h2>
+    <p id="mensagem-presente"></p>
+    <nav><button class="forte" id="abrir-presente">Abrir presente</button></nav>
   </div>
-</div>
+</section>
 
-<!-- ════════════ FIREBASE ════════════ -->
+<div id="abertura"><p>Cosmic Snake</p><span id="estado">Carregando</span></div>
+<p id="aviso" role="status"></p>
+<p id="fps" hidden></p>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
@@ -316,8 +148,9 @@
     },
   };
 </script>
-
-<!-- ════════════ MAIN GAME ════════════ -->
-<script src="assets/SnakeAssets/snake.js"></script>
+<script>
+  window.semCena = () => { document.getElementById("abertura").classList.remove("saiu"); document.getElementById("estado").textContent = "O jogo não abriu. Este navegador pode estar sem a aceleração gráfica ligada, ou um arquivo não carregou. Recarregue a página para tentar de novo."; };
+</script>
+<script type="module" src="assets/SnakeAssets/jogo.js" onerror="semCena()"></script>
 </body>
 </html>

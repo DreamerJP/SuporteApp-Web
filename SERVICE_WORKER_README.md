@@ -28,7 +28,10 @@ Para o app funcionar completamente, você precisa ter na mesma pasta:
 ├── snake.html          (jogo escondido)
 └── assets/
     ├── SuporteApp-Assets/   (ícones e capturas de tela)
-    └── SnakeAssets/         (arquivos do jogo)
+    └── SnakeAssets/         (jogo pronto: jogo.js, snake.css, fechar.webp)
+        ├── Audio/           (música e sons)
+        ├── Letras/          (letras do jogo e licenças)
+        └── Codigo/          (código que gera o jogo.js e os sons; não vai para o cache)
 ```
 
 ## Como Funciona?

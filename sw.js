@@ -1,4 +1,4 @@
-// SuporteApp Web - Service Worker (Atualizado em: 2026-05-29 22:24:00)
+// SuporteApp Web - Service Worker (Atualizado em: 2026-12-25 14:37:01)
 // A versão é gerenciada no manifest.json
 let CACHE_NAME = "suporteapp-cache"; // fallback genérico
 let APP_VERSION = "dev"; // fallback genérico
@@ -29,7 +29,22 @@ const urlsToCache = [
   "./texts.json",
   "./snake.html",
   "./assets/SnakeAssets/snake.css",
-  "./assets/SnakeAssets/snake.js",
+  "./assets/SnakeAssets/jogo.js",
+  "./assets/SnakeAssets/fechar.webp",
+  "./assets/SnakeAssets/Letras/jost.woff2",
+  "./assets/SnakeAssets/Letras/russo.woff2",
+  "./assets/SnakeAssets/Audio/abriu.mp3",
+  "./assets/SnakeAssets/Audio/chegada.mp3",
+  "./assets/SnakeAssets/Audio/comeu.mp3",
+  "./assets/SnakeAssets/Audio/escolha.mp3",
+  "./assets/SnakeAssets/Audio/escudo.mp3",
+  "./assets/SnakeAssets/Audio/fim.mp3",
+  "./assets/SnakeAssets/Audio/inicio.mp3",
+  "./assets/SnakeAssets/Audio/musica.mp3",
+  "./assets/SnakeAssets/Audio/pontos.mp3",
+  "./assets/SnakeAssets/Audio/racha.mp3",
+  "./assets/SnakeAssets/Audio/turbo.mp3",
+  "./assets/SnakeAssets/Audio/vitoria.mp3",
 ];
 
 // Instalação - Cacheia os recursos essenciais

@@ -23,6 +23,20 @@ Os textos e configurações ficam só no navegador de quem usa.
 
 O app abre em janela própria, sem a barra do navegador, e ganha atalho na área de trabalho.
 
+## Jogo escondido
+
+O código do Cosmic Snake fica em `assets/SnakeAssets/Codigo`. O navegador só lê o `jogo.js`, gerado a partir dele. Depois de editar, rodar (precisa do Node.js):
+
+```
+node assets/SnakeAssets/Codigo/gerar.mjs
+```
+
+Na primeira vez, as ferramentas são baixadas para `.cache/jogo`, que pode ser apagada: three.js 0.188.0 e esbuild 0.28.2, do npm.
+
+A música e os sons são compostos por `node assets/SnakeAssets/Codigo/audio.mjs` (precisa também do ffmpeg). Ao mudar qualquer arquivo do jogo, subir a versão no `manifest.json` e a data na primeira linha do `sw.js`, senão quem já visitou continua com o jogo antigo.
+
+Origem: planetas, cobras, asteroides, música e sons são gerados pelo próprio código. As letras Jost e Russo One usam a licença OFL, em `assets/SnakeAssets/Letras`. O three.js usa a licença MIT.
+
 ## Extensão do Chrome
 
 Existe uma versão em extensão, com automações próprias de um provedor, em repositório privado. A cópia de segurança de um abre no outro.

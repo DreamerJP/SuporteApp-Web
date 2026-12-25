@@ -873,10 +873,9 @@
       width: 95vw;
       height: 84vh;
       padding: 0;
-      background: #000;
-      border: 2px solid #00ffcc;
+      background: #08080a;
+      border: 0;
       border-radius: 10px;
-      box-shadow: 0 0 50px rgba(0, 255, 204, 0.25);
       display: flex;
       flex-direction: column;
       backdrop-filter: none !important;
@@ -891,20 +890,9 @@
       display: none !important;
     }
 
-    .easter-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      border-bottom: 1px solid rgba(0, 255, 204, 0.2);
-    }
-
-    .easter-header span {
-      font-family: monospace;
-      color: #00ffcc;
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-    }
+    .easter-header { display: flex; justify-content: flex-end; padding: 8px 18px; }
+    .easter-header button { width: 168px; height: 44px; padding: 0; color: transparent; background: url(assets/SnakeAssets/fechar.webp) center / 100% 100% no-repeat; border: 0; border-radius: 9px; box-shadow: none; cursor: pointer; }
+    .easter-header button:hover { filter: brightness(1.22); }
 
     #easter-egg-frame { flex: 1; width: 100%; border: none; }
 
@@ -1451,14 +1439,9 @@
 
   <!-- Easter Egg Modal -->
   <div class="modal-overlay" id="easter-egg-modal">
-    <div class="modal" style="max-width:980px;width:95vw;height:84vh;padding:0;background:#000;border:2px solid #00ffcc;display:flex;flex-direction:column;">
+    <div class="modal" style="max-width:980px;width:95vw;height:84vh;padding:0;background:#08080a;display:flex;flex-direction:column;">
       <div class="easter-header">
-        <span>SYSTEM_BREACH: COSMIC_SNAKE_DETECTED</span>
-        <button class="ghost" onclick="closeEasterEgg()" style="color:#00ffcc">
-          <svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+        <button onclick="closeEasterEgg()">Fechar o jogo</button>
       </div>
       <iframe id="easter-egg-frame" src=""></iframe>
     </div>
